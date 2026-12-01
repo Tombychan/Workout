@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "1.8.0",
+    "version": "1.9.0",
     "date": "2026-12-01",
     "eating_window": "8h00–18h30 (~10h30)",
     "target_kcal": 2900,
@@ -21,7 +21,8 @@
     "weight_kg": 85,
     "leucine_thresholds_per_day": null,
     "leucine_threshold_g": null,
-    "notes": "Cible protéique révisée le 17/11/2026 : 1,4-1,6 g/kg/jour, soit 119-136 g à 85 kg ; point de visée 130 g (haut de fourchette, part végétale importante). Comptage en protéines brutes. Objectif de seuil de leucine par repas abandonné (champs leucine conservés à titre informatif, seuils à null). Cibles kcal, glucides et lipides inchangées, à revoir avec le planificateur. L'architecture des repas ci-dessous fournit encore ~180 g de protéines : voir pending_adjustments."
+    "notes": "Cible protéique révisée le 17/11/2026 : 1,4-1,6 g/kg/jour, soit 119-136 g à 85 kg ; point de visée 130 g (haut de fourchette, part végétale importante). Comptage en protéines brutes. Objectif de seuil de leucine par repas abandonné (champs leucine conservés à titre informatif, seuils à null). Cibles kcal, glucides et lipides inchangées, à revoir avec le planificateur. L'architecture des repas ci-dessous fournit encore ~180 g de protéines : voir pending_adjustments.",
+    "changelog": "v1.9.0 (2026-12-01) : vue Tolérance (réintroduction des FODMAP, multiplicateurs par famille) ; catalogue du marché : vert de poireau, pleurotes, frisée ou scarole, saisons revues, classe « grosse portion » (≥ 120 g) ; dîners de lundi, vendredi et dimanche : courge spaghetti 70 g + carottes (fructanes partagés avec le potimarron) ; jeudi midi : blettes au lieu de la courge spaghetti. Marché : 4 légumes sans limite au plus par semaine, en rotation. "
   },
   "changelog": [
     {
@@ -2239,8 +2240,12 @@
                 "g": 120
               },
               {
+                "id": "carotte_cuite_vapeur",
+                "g": 50
+              },
+              {
                 "id": "courge_spaghetti_cuite",
-                "g": 120
+                "g": 70
               },
               {
                 "id": "potimarron_vapeur",
@@ -2693,7 +2698,7 @@
                 "g": 80
               },
               {
-                "id": "courge_spaghetti_cuite",
+                "id": "blette_bette_cuite",
                 "g": 80
               },
               {
@@ -2919,8 +2924,12 @@
                 "g": 110
               },
               {
+                "id": "carotte_cuite_vapeur",
+                "g": 30
+              },
+              {
                 "id": "courge_spaghetti_cuite",
-                "g": 100
+                "g": 70
               },
               {
                 "id": "potimarron_vapeur",
@@ -3176,12 +3185,16 @@
                 "g": 130
               },
               {
+                "id": "carotte_cuite_vapeur",
+                "g": 30
+              },
+              {
                 "id": "potimarron_vapeur",
                 "g": 70
               },
               {
                 "id": "courge_spaghetti_cuite",
-                "g": 100
+                "g": 70
               },
               {
                 "id": "huile_dolive_extra_vierge_bio",
@@ -3592,7 +3605,8 @@
       },
       "yield": 0.9,
       "cook_ratio": 1.0,
-      "months": null
+      "months": null,
+      "bot": "apiacées"
     },
     {
       "id": "panais",
@@ -3617,7 +3631,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "apiacées"
     },
     {
       "id": "blette",
@@ -3635,15 +3650,8 @@
       },
       "yield": 0.85,
       "cook_ratio": 0.75,
-      "months": [
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11
-      ]
+      "months": null,
+      "bot": "amaranthacées"
     },
     {
       "id": "courge_spaghetti",
@@ -3666,7 +3674,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "cucurbitacées"
     },
     {
       "id": "potimarron",
@@ -3691,7 +3700,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "cucurbitacées"
     },
     {
       "id": "pommes_de_terre",
@@ -3709,7 +3719,8 @@
       },
       "yield": 0.9,
       "cook_ratio": 1.0,
-      "months": null
+      "months": null,
+      "bot": "solanacées"
     },
     {
       "id": "butternut",
@@ -3734,7 +3745,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "cucurbitacées"
     },
     {
       "id": "celeri_rave",
@@ -3759,7 +3771,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "apiacées"
     },
     {
       "id": "rutabaga",
@@ -3784,7 +3797,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "brassicacées"
     },
     {
       "id": "navet",
@@ -3809,7 +3823,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "brassicacées"
     },
     {
       "id": "endive",
@@ -3835,7 +3850,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "astéracées"
     },
     {
       "id": "choux_bruxelles",
@@ -3859,7 +3875,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "brassicacées"
     },
     {
       "id": "chou_vert",
@@ -3886,7 +3903,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "brassicacées"
     },
     {
       "id": "chou_fleur",
@@ -3912,7 +3930,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "brassicacées"
     },
     {
       "id": "epinards",
@@ -3931,13 +3950,17 @@
       "yield": 0.9,
       "cook_ratio": 0.5,
       "months": [
+        1,
+        2,
         3,
         4,
         5,
         9,
         10,
-        11
-      ]
+        11,
+        12
+      ],
+      "bot": "amaranthacées"
     },
     {
       "id": "brocoli",
@@ -3962,7 +3985,8 @@
         9,
         10,
         11
-      ]
+      ],
+      "bot": "brassicacées"
     },
     {
       "id": "romanesco",
@@ -3985,11 +4009,58 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "brassicacées"
+    },
+    {
+      "id": "poireau_vert",
+      "label": "Poireau (vert seulement)",
+      "cooked": "poireau_vert_cuit",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 300,
+        "unit_s": "poireau",
+        "unit_p": "poireaux"
+      },
+      "yield": 0.4,
+      "cook_ratio": 0.9,
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        9,
+        10,
+        11,
+        12
+      ],
+      "note": "Le blanc, riche en fructanes, n'est pas compté.",
+      "bot": "amaryllidacées",
+      "max_week_g": 300
+    },
+    {
+      "id": "pleurotes",
+      "label": "Pleurotes",
+      "cooked": "pleurotes_cuites",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "poids"
+      },
+      "yield": 0.95,
+      "cook_ratio": 0.75,
+      "months": null,
+      "bot": "champignons"
     },
     {
       "id": "poireau",
-      "label": "Poireaux",
+      "label": "Poireau (blanc)",
       "cooked": "poireau_cuit",
       "raw": null,
       "use": [
@@ -4012,7 +4083,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "amaryllidacées"
     },
     {
       "id": "topinambour",
@@ -4037,7 +4109,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "astéracées"
     },
     {
       "id": "kale",
@@ -4062,7 +4135,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "brassicacées"
     },
     {
       "id": "mache",
@@ -4088,7 +4162,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "caprifoliacées"
     },
     {
       "id": "cresson",
@@ -4108,13 +4183,43 @@
       "yield": 0.8,
       "cook_ratio": 1.0,
       "months": [
+        1,
+        2,
         3,
         4,
-        5,
         9,
         10,
-        11
-      ]
+        11,
+        12
+      ],
+      "bot": "brassicacées"
+    },
+    {
+      "id": "frisee_scarole",
+      "label": "Frisée ou scarole",
+      "cooked": null,
+      "raw": "salade_frisee_scarole",
+      "use": [
+        "cru"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 450,
+        "unit_s": "frisée ou scarole",
+        "unit_p": "frisées ou scaroles"
+      },
+      "yield": 0.7,
+      "cook_ratio": 1,
+      "months": [
+        1,
+        2,
+        3,
+        9,
+        10,
+        11,
+        12
+      ],
+      "bot": "astéracées"
     },
     {
       "id": "radis_noir",
@@ -4139,7 +4244,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "brassicacées"
     },
     {
       "id": "chou_rouge",
@@ -4165,7 +4271,8 @@
         10,
         11,
         12
-      ]
+      ],
+      "bot": "brassicacées"
     },
     {
       "id": "betterave",
@@ -4183,7 +4290,8 @@
       },
       "yield": 0.85,
       "cook_ratio": 1.0,
-      "months": null
+      "months": null,
+      "bot": "amaranthacées"
     },
     {
       "id": "gingembre",
@@ -4201,7 +4309,8 @@
       },
       "yield": 0.9,
       "cook_ratio": 1.0,
-      "months": null
+      "months": null,
+      "bot": "zingibéracées"
     },
     {
       "id": "citron",
@@ -4220,7 +4329,8 @@
       "yield": 0.35,
       "cook_ratio": 1.0,
       "months": null,
-      "note": "rendement = jus obtenu par citron"
+      "note": "rendement = jus obtenu par citron",
+      "bot": "rutacées"
     },
     {
       "id": "persil",
@@ -4238,11 +4348,12 @@
       },
       "yield": 0.8,
       "cook_ratio": 1.0,
-      "months": null
+      "months": null,
+      "bot": "apiacées"
     }
   ],
   "market_config": {
-    "note": "Poids d'une pièce, rendement (part comestible) et rapport cuit/cru : estimations de Claude (24/11/2026), à corriger à l'usage.",
+    "note": "Poids d'une pièce, rendement (part comestible) et rapport cuit/cru : estimations de Claude (24/11/2026), à corriger à l'usage. Seuils FODMAP revus le 01/12/2026 (base 2.8.0).",
     "juices": {
       "jus_legumes_matin_hiver": {
         "per_g": 160,
@@ -4281,11 +4392,97 @@
     "salad_subs": {
       "mache": [
         "cresson",
+        "frisee_scarole",
         "radis_noir"
       ]
     },
     "limited_max_g": 80,
     "limited_min_g": 40,
-    "min_hosts": 3
+    "min_hosts": 3,
+    "generous_min_g": 120,
+    "free_max": 4
+  },
+  "fodmap_reintro": {
+    "note": "Protocole de réintroduction inspiré de Monash : une famille à la fois, 3 jours de doses croissantes, puis 4 jours de retour à la base. Doses proposées par Claude (01/12/2026).",
+    "washout_days": 4,
+    "symptoms": [
+      "ballonnements",
+      "gaz",
+      "douleurs",
+      "transit",
+      "brûlures ou reflux (jusqu'au lendemain matin)"
+    ],
+    "tests": [
+      {
+        "id": "mannitol",
+        "label": "Mannitol",
+        "fams": [
+          "mannitol"
+        ],
+        "food": "celerirave_cuit_vapeur",
+        "ref_g": 74,
+        "slot": "r2",
+        "doses": [
+          75,
+          150,
+          225
+        ],
+        "how": "Céleri-rave au déjeuner, à la place des autres légumes « limités ».",
+        "where": "déjeuner"
+      },
+      {
+        "id": "sorbitol",
+        "label": "Sorbitol",
+        "fams": [
+          "sorbitol"
+        ],
+        "food": "navet_cuit_vapeur",
+        "ref_g": 74,
+        "slot": "r2",
+        "doses": [
+          75,
+          150,
+          225
+        ],
+        "how": "Navet au déjeuner (ou rutabaga), à la place du céleri-rave et du rutabaga.",
+        "where": "déjeuner"
+      },
+      {
+        "id": "fructanes",
+        "label": "Fructanes",
+        "fams": [
+          "fructanes"
+        ],
+        "food": "choux_de_bruxelles_vapeur",
+        "ref_g": 51,
+        "slot": "r2",
+        "doses": [
+          50,
+          100,
+          150
+        ],
+        "how": "Choux de Bruxelles au déjeuner ; ces jours-là, pas de potimarron ni de courge spaghetti.",
+        "where": "déjeuner"
+      },
+      {
+        "id": "betterave",
+        "label": "GOS (betterave)",
+        "fams": [
+          "GOS"
+        ],
+        "food": "betterave_crue_crudite",
+        "ref_g": 20,
+        "slot": "r1",
+        "doses": [
+          50,
+          100,
+          150
+        ],
+        "extra_from": 20,
+        "how": "Betterave dans le jus du matin : quantité totale du jour (le jus en contient déjà 20 g).",
+        "decides": "la quantité de betterave dans le jus",
+        "where": "jus du matin"
+      }
+    ]
   }
 }

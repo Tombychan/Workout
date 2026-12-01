@@ -709,6 +709,7 @@ body {
 .wk-sub { font-size: 0.72rem; color: var(--text-muted); margin: 0 2px 10px; line-height: 1.4; }
 .wk-views, .wk-days { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
 .wk-view, .wk-day { flex: 1; min-width: 0; padding: 7px 2px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-card); font-family: 'DM Sans', sans-serif; font-size: 0.72rem; font-weight: 600; color: var(--text-muted); cursor: pointer; line-height: 1.3; }
+.wk-views .wk-view { flex: 1 1 auto; padding: 7px 6px; }
 .wk-view.active, .wk-day.active { background: var(--text); color: var(--bg); border-color: var(--text); }
 .wk-day .dot { margin-right: 3px; }
 .wk-total { font-size: 0.76rem; color: var(--text-muted); margin: 0 2px 8px; line-height: 1.45; }
@@ -1538,6 +1539,19 @@ function gmMealOf(items, h) {
 const stomachAt = (meals, atH, k = 1) => meals.reduce((a, m) => a + gmRemaining(m.gm, atH, k), 0);
 
 // ── Agrégation des nutriments d'un repas ──
+// ── Tolérance FODMAP personnelle : multiplicateur par famille, issu des tests de réintroduction (Semaine › Tolérance) ──
+const FT_KEY = 'nt-fodtol-v1';
+let fodTolMap = {};
+try { fodTolMap = JSON.parse(localStorage.getItem(FT_KEY) || '{}') || {}; } catch(e) { fodTolMap = {}; }
+const fodTol = fam => num(fodTolMap[fam]) > 0 ? num(fodTolMap[fam]) : 1;
+const fgEff = (f, fam) => f.fodGreen * fodTol(fam);
+const fgMin = f => (f.fodFams && f.fodFams.length) ? Math.min(...f.fodFams.map(fam => fgEff(f, fam))) : f.fodGreen;
+const fodTolSig = () => Object.entries(fodTolMap).filter(([, v]) => num(v) > 0 && num(v) !== 1).sort().map(([k, v]) => k + v).join(',');
+function fodTolSet(fam, v) {
+  v = num(v); if (v > 0 && v !== 1) fodTolMap[fam] = v; else delete fodTolMap[fam];
+  try { localStorage.setItem(FT_KEY, JSON.stringify(fodTolMap)); } catch(e) {}
+}
+
 function nutr(items) {
   const r = { kcal: 0, prot: 0, fat: 0, carb: 0, fib: 0, na: 0, fe: 0, zn: 0, vitc: 0, poly: 0, mx: 0, osm: 0, o3: 0,
     cg: 0, cgCov: 0, fod: {}, fodBy: {}, fodHigh: [], trig: {}, inhib: [], redMeat: 0, plants: new Set(), herbs: new Set(), by: [] };
@@ -1548,7 +1562,7 @@ function nutr(items) {
     r.kcal += row.kcal; r.prot += row.prot; r.fat += row.fat; r.carb += row.carb; r.fib += row.fib; r.na += row.na;
     r.fe += f.fe * k; r.zn += f.zn * k; r.vitc += f.vitc * k; r.poly += f.poly * k; r.mx += row.mx; r.osm += f.osm * k; r.o3 += f.o3 * k;
     if (f.ig != null && f.carb > 0) { row.cg = f.ig * f.carb * k / 100; r.cg += row.cg; r.cgCov += row.carb; }
-    if (f.fodSt === 'limité' && f.fodGreen > 0) for (const fam of f.fodFams) { r.fod[fam] = (r.fod[fam] || 0) + g / f.fodGreen; (r.fodBy[fam] = r.fodBy[fam] || []).push([f, g / f.fodGreen, g]); }
+    if (f.fodSt === 'limité' && f.fodGreen > 0) for (const fam of f.fodFams) { const l = g / fgEff(f, fam); r.fod[fam] = (r.fod[fam] || 0) + l; (r.fodBy[fam] = r.fodBy[fam] || []).push([f, l, g]); }
     if (f.fodSt === 'élevé') r.fodHigh.push(f);
     f.trig.forEach(t => (r.trig[t] = r.trig[t] || []).push(f));
     if (scoring().longevity.iron.strong_inhibitor_labels.includes(f.inhib)) r.inhib.push(f);
@@ -1644,7 +1658,7 @@ function evaluateSlot(slot) {
     const top = lst[0]; const others = load - top[1];
     let fix = '';
     if (top) {
-      const target = Math.max(0, (FL.max - others) * top[0].fodGreen), cur = top[2];
+      const target = Math.max(0, (FL.max - others) * fgEff(top[0], fam)), cur = top[2];
       fix = target <= 0 ? `retirer ${nm(top[0])}` : `ramener ${nm(top[0])} à ≤ ${fmt(Math.floor(target))} g`;
       if (target < cur * 0.5) fix += ', ou ignorer si vous le tolérez bien (seuil prudent, à confirmer avec le journal)';
     }
@@ -1875,7 +1889,7 @@ function renderBol() {
   const savedActive = leuActiveMeal;
   MEAL_IDS.forEach(m => { leuActiveMeal = m; evs[m] = evaluateSlot(m); });
   leuActiveMeal = savedActive;
-  let html = pendingBannerHtml();
+  let html = pendingBannerHtml() + riBannerHtml();
 
   html += `<div class="bol-meal-tabs">` + MEAL_IDS.map(m => {
     const cfg = mealCfg(m), ev = evs[m], lv = overallLevel(ev);
@@ -1931,7 +1945,7 @@ function renderBol() {
     html += `<div class="bol-item">
       <div class="bol-item-info">
         <div class="bol-item-name">${esc(shortName(f.n))}</div>
-        <div class="bol-item-detail">${fmt(f.kcal * k)} kcal · L ${fmt(f.fat * k, 1)} · P ${fmt(f.pr * k, 1)} · fib ${fmt(f.fib * k, 1)}${f.massCoef !== 1 ? ' · volume ×' + fmt(f.massCoef, 1) : ''}${f.fodSt === 'limité' && f.fodGreen ? ` · FODMAP ${g > f.fodGreen ? '⚠ ' : ''}vert ≤ ${fmt(f.fodGreen)} g` : f.fodSt === 'élevé' ? ' · FODMAP élevé' : ''}</div>
+        <div class="bol-item-detail">${fmt(f.kcal * k)} kcal · L ${fmt(f.fat * k, 1)} · P ${fmt(f.pr * k, 1)} · fib ${fmt(f.fib * k, 1)}${f.massCoef !== 1 ? ' · volume ×' + fmt(f.massCoef, 1) : ''}${f.fodSt === 'limité' && f.fodGreen ? ` · FODMAP ${g > fgMin(f) ? '⚠ ' : ''}vert ≤ ${fmt(fgMin(f))} g${fgMin(f) !== f.fodGreen ? ' (votre tolérance)' : ''}` : f.fodSt === 'élevé' ? ' · FODMAP élevé' : ''}</div>
         ${f.hint ? `<div class="bol-item-hint">${esc(f.hint)}</div>` : ''}
       </div>
       <div class="qty-col">
@@ -2363,7 +2377,7 @@ function withPlanDay(day, fn) {
   }
 }
 function weekEval(day) {
-  const key = `${routine.meta.version}|${(baseNutritionelle && baseNutritionelle.meta && baseNutritionelle.meta.version) || ''}|${day.id}|${day.sig || ''}`;
+  const key = `${routine.meta.version}|${(baseNutritionelle && baseNutritionelle.meta && baseNutritionelle.meta.version) || ''}|${day.id}|${day.sig || ''}|${fodTolSig()}`;
   if (!weekEvalCache[key]) weekEvalCache[key] = withPlanDay(day, () => {
     const evs = {}; MEAL_IDS.forEach(m => { leuActiveMeal = m; evs[m] = evaluateSlot(m); }); return evs;
   });
@@ -2520,7 +2534,7 @@ function mkClass(c, which) {
   if (!f) return 'na';
   if (f.fodSt === 'élevé') return 'high';
   if (f.fodSt === 'inconnu' || f.fodSt === 'variable') return 'unknown';
-  if (f.fodSt === 'limité' && f.fodGreen > 0) return 'limited';
+  if (f.fodSt === 'limité' && f.fodGreen > 0) return fgMin(f) >= (mkCfg().generous_min_g || 120) ? 'generous' : 'limited';
   return 'free';
 }
 function mkInSeason(c) { const m = new Date().getMonth() + 1; return !c.months || c.months.includes(m); }
@@ -2552,7 +2566,7 @@ function mkPropose(P) {
   const rawOf = {}; cat.forEach(c => { if (c.raw && c.use.includes('cru')) rawOf[c.raw] = c; });
   const extraOf = {}; cat.forEach(c => { if (c.cooked && !c.use.includes('cuit')) extraOf[c.cooked] = c; });
   const cooked = cat.filter(c => c.cooked && c.use.includes('cuit'));
-  const free = cooked.filter(c => avail(c) && mkClass(c) === 'free');
+  const free = cooked.filter(c => avail(c) && ['free', 'generous'].includes(mkClass(c)));
   const lim = cooked.filter(c => avail(c) && mkClass(c) === 'limited');
   const MAXG = cfg.limited_max_g || 80, MING = cfg.limited_min_g || 40;
   const meals = [];
@@ -2568,7 +2582,7 @@ function mkPropose(P) {
   }));
   const fitG = (f, fod, used) => {
     let g = MAXG;
-    (f.fodFams || []).forEach(fam => { g = Math.min(g, (1 - (fod[fam] || 0) - (used[fam] || 0)) * f.fodGreen); });
+    (f.fodFams || []).forEach(fam => { g = Math.min(g, (1 - (fod[fam] || 0) - (used[fam] || 0)) * fgEff(f, fam)); });
     return Math.floor(g / 10) * 10;
   };
   // choix des légumes limités : familles FODMAP différentes, rotation avec les semaines précédentes
@@ -2591,10 +2605,29 @@ function mkPropose(P) {
     const best = cand.shift(); trio.push(best); best.f.fodFams.forEach(fm => fams.add(fm));
   }
   const uses = Object.fromEntries(trio.map(x => [x.c.id, 0]));
-  const freeList = free.length ? free : cooked.filter(c => c.id === 'carotte');
+  // légumes sans limite (et « grosse portion ») : 4 au plus dans la semaine, familles botaniques variées, rotation d'une semaine à l'autre
+  const FREE_MAX = cfg.free_max || 4, lastFree = (hist[hist.length - 1] || {}).free || [];
+  const freeChosen = [], fpool = free.slice();
+  const carrot = fpool.find(c => c.id === 'carotte');
+  if (carrot) { freeChosen.push(carrot); fpool.splice(fpool.indexOf(carrot), 1); }
+  while (freeChosen.length < FREE_MAX && fpool.length) {
+    const sc = c => (lastFree.includes(c.id) ? 0 : 2) + (c.bot && freeChosen.some(o => o.bot === c.bot) ? -2 : 1)
+      + (mkClass(c) === 'generous' ? (freeChosen.some(o => mkClass(o) === 'generous') ? -3 : 0.5) : 0);
+    fpool.sort((a, b) => sc(b) - sc(a));
+    freeChosen.push(fpool.shift());
+  }
+  const freeList = freeChosen.length ? freeChosen : cooked.filter(c => c.id === 'carotte');
+  // objectif de la semaine pour chaque légume : une courge ou un céleri entier se finit dans la semaine, le reste se partage
+  const estFree = meals.reduce((a, x) => a + Math.max(0, x.vegG - x.slots.reduce((s2, g) => s2 + Math.max(g, 60), 0)), 0);
+  const piece = c => { const b = c.buy || {}; return b.mode === 'pièce' && b.unit_g ? b.unit_g * (c.yield || 1) * (c.cook_ratio || 1) : 0; };
+  const remT = {}, share = estFree / Math.max(1, freeList.length);
+  let restT = estFree;
+  freeList.filter(c => piece(c) >= 400).forEach(c => { remT[c.id] = Math.min(piece(c) * 0.9, share * 1.6); restT -= remT[c.id]; });
+  const smalls = freeList.filter(c => piece(c) < 400);
+  smalls.forEach(c => { remT[c.id] = Math.min(c.max_week_g || Infinity, Math.max(0, restT) / smalls.length); });
   const days = JSON.parse(JSON.stringify(P.days || []));
   const tot = {}; const add = (id, gc, gr, kind) => { tot[id] = tot[id] || { c: 0, r: 0, meals: 0, juice: false }; tot[id].c += gc; tot[id].r += gr; if (kind === 'jus') tot[id].juice = true; else tot[id].meals += 1; };
-  let fi = 0; const defK = {}; const protMax = (scoring().sleep.dinner_protein_g || {}).max || 30;
+  const defK = {}; const protMax = (scoring().sleep.dinner_protein_g || {}).max || 30;
   meals.forEach(x => {
     const used = {}, placed = [];
     x.slots.forEach(sg => {
@@ -2603,24 +2636,37 @@ function mkPropose(P) {
         .sort((a, b) => uses[a.t.c.id] - uses[b.t.c.id] || b.g - a.g);
       if (!opts.length) return;
       const o = opts[0]; placed.push({ id: o.t.c.cooked, g: o.g, cat: o.t.c.id }); uses[o.t.c.id]++;
-      o.t.f.fodFams.forEach(fm => { used[fm] = (used[fm] || 0) + o.g / o.t.f.fodGreen; });
+      o.t.f.fodFams.forEach(fm => { used[fm] = (used[fm] || 0) + o.g / fgEff(o.t.f, fm); });
     });
     const freeG = Math.max(0, x.vegG - placed.reduce((a, p) => a + p.g, 0));
     const kBudget = Math.max(0, x.vegK - placed.reduce((a, p) => a + p.g * ((foodsById[p.id] || {}).kcal || 0) / 100, 0));
-    // le soir : légumes les moins riches en protéines (charge rénale) puis les moins caloriques
-    const lst = x.evening ? [...freeList].sort((a, b) => ((mkFood(a).pr || 0) - (mkFood(b).pr || 0)) || ((mkFood(a).kcal || 0) - (mkFood(b).kcal || 0))) : freeList;
+    // légumes dont il reste le plus à utiliser ; le soir, pas de légume riche en protéines si le dîner est déjà près du plafond
+    const okC = c => !(x.evening && mkFood(c).soir === 'éviter') && !(x.evening && (mkFood(c).pr || 0) >= 3 && x.prot + (mkFood(c).pr || 0) > protMax - 2);
+    let lst = freeList.filter(c => okC(c) && remT[c.id] > 0).sort((a, b) => remT[b.id] - remT[a.id]);
+    if (!lst.length) lst = freeList.filter(okC);
     const pick = [];
     if (lst.length && freeG > 0) {
-      const k0 = x.evening ? (fi % Math.min(2, lst.length)) : fi % lst.length;
-      pick.push(lst[k0]);
-      if (lst.length > 1 && freeG >= 120) pick.push(lst[(k0 + 1) % lst.length]);
-      fi++;
+      pick.push(lst[0]);
+      if (lst.length > 1 && freeG >= 120) pick.push(lst[1]);
     }
+    let leftK = 0, leftG = freeG;
+    const placeFree = (c, g) => { const ex = placed.find(p => p.cat === c.id); if (ex) ex.g += g; else placed.push({ id: c.cooked, g, cat: c.id }); };
     pick.forEach(c => {
-      const kc = mkFood(c).kcal || 30;
-      const g = Math.min(Math.floor(freeG / pick.length / 10) * 10, Math.round((kBudget * 1.03 / pick.length) / kc * 100 / 10) * 10);
-      if (g > 0) placed.push({ id: c.cooked, g, cat: c.id });
+      const f = mkFood(c), kc = f.kcal || 30;
+      let g = Math.min(Math.floor(freeG / pick.length / 10) * 10, Math.round((kBudget * 1.03 / pick.length) / kc * 100 / 10) * 10);
+      if (f.fodSt === 'limité' && f.fodGreen > 0) {
+        let cap = Math.max(0, Math.floor(Math.min(...f.fodFams.map(fm => (1 - (x.fod[fm] || 0) - (used[fm] || 0)) * fgEff(f, fm))) / 10) * 10);
+        if (cap < MING) cap = 0;
+        if (g > cap) { leftK += (g - cap) * kc / 100; g = cap; }
+        if (g > 0) f.fodFams.forEach(fm => { used[fm] = (used[fm] || 0) + g / fgEff(f, fm); });
+      }
+      if (g > 0) { placeFree(c, g); leftG -= g; remT[c.id] = (remT[c.id] || 0) - g; }
     });
+    // portion plafonnée par les FODMAP : l'énergie manquante passe sur un légume sans limite, dans le volume prévu
+    if (leftK > 5 && leftG >= 20) {
+      const tf = pick.find(c => mkClass(c) === 'free') || lst.find(c => mkClass(c) === 'free') || freeList.find(c => mkClass(c) === 'free');
+      if (tf) { const g = Math.min(Math.floor(leftG / 10) * 10, Math.round(leftK / (mkFood(tf).kcal || 30) * 100 / 10) * 10); if (g > 0) { placeFree(tf, g); remT[tf.id] = (remT[tf.id] || 0) - g; } }
+    }
     const day = days.find(d => d.id === x.d.id), out = []; let done = false;
     x.items.forEach(i => {
       if (cookedOf[i.id]) { if (!done) { placed.forEach(p => out.push({ id: p.id, g: p.g })); done = true; } return; }
@@ -2630,6 +2676,8 @@ function mkPropose(P) {
     placed.forEach(p => add(p.cat, p.g, 0));
     defK[x.d.id] = (defK[x.d.id] || 0) + x.vegK - placed.reduce((a, p) => a + p.g * ((foodsById[p.id] || {}).kcal || 0) / 100, 0);
   });
+  const unused = trio.filter(t => !uses[t.c.id]);
+  unused.forEach(t => { trio.splice(trio.indexOf(t), 1); cand.push(t); });
   // énergie : si les légumes choisis sont moins caloriques, compléter le bol du matin en flocons de sarrasin
   const comp = [];
   days.forEach(d => {
@@ -2665,20 +2713,21 @@ function mkPropose(P) {
   const replaced = Object.entries(juiceSub).map(([cid, sub]) => ({ c: mkCat(cid), sub }));
   const subsFor = c => ((cfg.juice_subs || {})[c.id] || []).map(mkCat).filter(s => s && avail(s));
   days.forEach(d => { const t = JSON.stringify(d.meals); let hsh = 5381; for (let k = 0; k < t.length; k++) hsh = ((hsh * 33) ^ t.charCodeAt(k)) >>> 0; d.sig = hsh.toString(36); });
-  const order = ['limited', 'free'];
+  const order = ['limited', 'generous', 'free'];
   const shop = Object.entries(tot).map(([cid, t]) => {
     const c = mkCat(cid); if (!c) return null;
     const role = c.use.includes('cuit') ? mkClass(c) : 'jus';
-    const note = (role === 'limited' ? `${t.meals} repas, portions de ${fmt(t.c / Math.max(1, t.meals))} g` : role === 'free' ? `${t.meals} repas${t.juice ? ' + jus' : ''}` : c.use.includes('feculent') ? `${t.meals} repas` : c.use.includes('herbe') ? 'assaisonnement' : 'jus et crudités')
+    const note = (role === 'limited' || role === 'generous' ? `${t.meals} repas, portions de ${fmt(t.c / Math.max(1, t.meals))} g` : role === 'free' ? `${t.meals} repas${t.juice ? ' + jus' : ''}` : c.use.includes('feculent') ? `${t.meals} repas` : c.use.includes('herbe') ? 'assaisonnement' : 'jus et crudités')
       + (!avail(c) ? ' · non coché : à remplacer' : '');
     return { c, role, line: [c.label, mkBuy(c, t.c, t.r), note] };
   }).filter(Boolean).sort((a, b) => (order.indexOf(a.role) + 1 || 9) - (order.indexOf(b.role) + 1 || 9));
-  return { replaced, notChosen: cand.map(x => x.c), comp, trio: trio.map(t => t.c), tooSmall, free, missing: missing.map(c => ({ c, subs: subsFor(c) })), days, shop: shop.map(x => x.line), nSlots, empty: !Object.values(checked).some(Boolean) };
+  const freeUsed = freeChosen.filter(c => tot[c.id] && tot[c.id].meals > 0);
+  return { replaced, notChosen: cand.map(x => x.c), comp, trio: trio.map(t => t.c), tooSmall, free, freeUsed, freeLater: free.filter(c => !freeUsed.includes(c)), missing: missing.map(c => ({ c, subs: subsFor(c) })), days, shop: shop.map(x => x.line), nSlots, empty: !Object.values(checked).some(Boolean) };
 }
 function mkApply() {
   const P = weekPlanBase(), pr = mkPropose(P), st = mkState();
   st.applied = { planId: P.id, planVersion: routine.meta.version, date: todayStr(), trio: pr.trio.map(c => c.id), days: pr.days, shop: pr.shop };
-  st.history = (st.history || []).concat([{ date: todayStr(), trio: pr.trio.map(c => c.id) }]).slice(-8);
+  st.history = (st.history || []).concat([{ date: todayStr(), trio: pr.trio.map(c => c.id), free: pr.freeUsed.map(c => c.id) }]).slice(-8);
   mkSave(st); weekView = 'jours'; renderHeaderMacros(); renderWeek(); window.scrollTo(0, 0);
   showToast('Semaine adaptée au marché');
 }
@@ -2690,6 +2739,7 @@ function mkHtml(Pe) {
   h += `<div class="wk-views"><button class="wk-view" onclick="mkCheckSeason()">Tout ce qui est de saison</button><button class="wk-view" onclick="mkClear()">Tout décocher</button><button class="wk-view${mkShowOff ? ' active' : ''}" onclick="mkToggleOff()">Hors saison</button></div>`;
   const groups = [
     ['Sans limite par repas', c => c.use.includes('cuit') && mkClass(c) === 'free'],
+    ['Une grosse portion par repas (FODMAP)', c => c.use.includes('cuit') && mkClass(c) === 'generous'],
     ['Limités par repas (FODMAP)', c => c.use.includes('cuit') && mkClass(c) === 'limited'],
     ['Jus, crudités, herbes, pommes de terre', c => !c.use.includes('cuit')],
     ['À tester ou à éviter', c => c.use.includes('cuit') && (mkClass(c) === 'high' || mkClass(c) === 'unknown')],
@@ -2701,7 +2751,8 @@ function mkHtml(Pe) {
     list.forEach(c => {
       const crude = !c.use.includes('cuit') && c.raw, f = crude ? foodsById[c.raw] : mkFood(c), cl = crude ? mkClass(c, 'raw') : mkClass(c), on = !!checked[c.id];
       let note = '';
-      if (cl === 'limited') note = `≤ ${fmt(f.fodGreen)} g par repas · ${f.fodFams.join(', ')}`;
+      if (cl === 'limited' || cl === 'generous') note = `≤ ${fmt(fgMin(f))} g par repas · ${f.fodFams.join(', ')}${fgMin(f) !== f.fodGreen ? ' (votre tolérance)' : ''}`;
+      if (c.note) note += (note ? ' · ' : '') + c.note;
       else if (cl === 'high') note = 'riche en FODMAP : non proposé';
       else if (cl === 'unknown') note = 'FODMAP inconnus : non proposé';
       if (!mkInSeason(c)) note += (note ? ' · ' : '') + 'hors saison';
@@ -2715,12 +2766,13 @@ function mkHtml(Pe) {
   if (pr.trio.length) {
     const last = ((st.history || []).slice(-1)[0] || {}).trio || [];
     h += `<div class="wk-label" style="font-size:0.84rem">Légumes « limités » de la semaine</div><ul class="wk-list" style="margin-top:4px">` + pr.trio.map(c => {
-      const f = mkFood(c); return `<li><b>${esc(c.label)}</b> — ${esc(f.fodFams.join(', '))}, ${fmt(Math.min(mkCfg().limited_max_g || 80, f.fodGreen))} g au plus par repas${last.includes(c.id) ? '' : ' · nouveau cette semaine'}</li>`;
+      const f = mkFood(c); return `<li><b>${esc(c.label)}</b> — ${esc(f.fodFams.join(', '))}, ${fmt(Math.min(mkCfg().limited_max_g || 80, fgMin(f)))} g au plus par repas${last.includes(c.id) ? '' : ' · nouveau cette semaine'}</li>`;
     }).join('') + `</ul>`;
     const famSets = pr.trio.map(c => mkFood(c).fodFams.join('+'));
     if (new Set(famSets).size === famSets.length && pr.trio.length > 1) h += `<div class="wk-note">Familles FODMAP différentes : ils peuvent aller dans le même repas.</div>`;
   } else h += `<div class="wk-note">Aucun légume « limité » utilisable : la semaine se fera avec les légumes sans limite.</div>`;
   if (pr.notChosen.length) h += `<div class="wk-note">Cochés mais gardés pour une autre semaine (3 légumes limités suffisent, familles différentes) : ${esc(pr.notChosen.map(c => c.label).join(', '))}.</div>`;
+  if (pr.freeUsed.length) h += `<div class="wk-note">Sans limite cette semaine : ${esc(pr.freeUsed.map(c => c.label.toLowerCase()).join(', '))}${pr.freeLater.length ? ` (4 au plus, pour acheter des quantités utiles ; les autres tourneront : ${esc(pr.freeLater.map(c => c.label.toLowerCase()).join(', '))})` : ''}.</div>`;
   if (pr.tooSmall.length) h += `<div class="wk-note">Non retenus (portion utilisable trop petite) : ${esc(pr.tooSmall.map(c => c.label).join(', '))}.</div>`;
   pr.replaced.forEach(({ c, sub }) => { h += `<div class="wk-note">${esc(c.label)} non coché : remplacé par ${esc(sub.label.toLowerCase())} dans les jus.</div>`; });
   if (!pr.free.length) h += `<div class="wk-note">⚠ Aucun légume sans limite coché : je compte sur des carottes.</div>`;
@@ -2739,12 +2791,115 @@ function mkHtml(Pe) {
   return h;
 }
 
+// ── Tolérance : réintroduction des FODMAP, une famille par semaine, et multiplicateurs par famille ──
+const RI_KEY = 'nt-reintro-v1';
+const RI_LEVELS = [['', '—'], ['aucun', 'aucun symptôme'], ['legers', 'symptômes légers'], ['nets', 'symptômes nets']];
+const RI_MULTS = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 7.5];
+function riCfg() { return (routine && routine.fodmap_reintro) || null; }
+function riState() { try { return JSON.parse(localStorage.getItem(RI_KEY) || '{}') || {}; } catch(e) { return {}; } }
+function riSave(st) { try { localStorage.setItem(RI_KEY, JSON.stringify(st)); } catch(e) {} }
+const riIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function riAdd(ds, n) { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return riIso(d); }
+function riNextMonday() { const d = new Date(); d.setHours(12); const k = (8 - d.getDay()) % 7 || 7; d.setDate(d.getDate() + k); return riIso(d); }
+const riLabel = ds => new Date(ds + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+function riStart() { return riState().start || riNextMonday(); }
+function riDays(i) { const s = riAdd(riStart(), 7 * i); return [0, 1, 2].map(k => riAdd(s, k)); }
+// dose tolérée la plus haute → multiplicateur (arrondi à 0,5 vers le bas, 5 % de marge)
+function riResult(t) {
+  const res = (riState().results || {})[t.id] || {};
+  let ok = 0, stop = false;
+  for (let k = 1; k <= 3; k++) {
+    const v = res[k];
+    if (!v) break;
+    if (v === 'nets') { stop = true; break; }
+    ok = k;
+    if (v === 'legers') { stop = true; break; }
+  }
+  if (!stop && ok < 3) return { done: false, started: Object.values(res).some(Boolean) };
+  const first = t.doses[0] / t.ref_g;
+  const mult = ok ? Math.max(1, Math.floor(t.doses[ok - 1] / t.ref_g * 2 * 1.05) / 2) : (first > 1.2 ? 1 : 0.5);
+  return { done: true, ok, mult, g: ok ? t.doses[ok - 1] : 0 };
+}
+function riSetStart(v) { const st = riState(); if (v) st.start = v; else delete st.start; riSave(st); renderWeek(); }
+function riSetRes(id, k, v) { const st = riState(); st.results = st.results || {}; st.results[id] = st.results[id] || {}; if (v) st.results[id][k] = v; else delete st.results[id][k]; riSave(st); renderWeek(); }
+function riSetNote(id, v) { const st = riState(); st.notes = st.notes || {}; st.notes[id] = v; riSave(st); }
+function riApply(id) {
+  const t = (riCfg().tests || []).find(x => x.id === id), r = t && riResult(t); if (!r || !r.done) return;
+  t.fams.forEach(fam => fodTolSet(fam, r.mult));
+  renderHeaderMacros(); renderWeek(); showToast(`${t.label} : ×${fmt(r.mult, 1)} appliqué`);
+}
+function riSetMult(fam, v) { fodTolSet(fam, v); renderHeaderMacros(); renderWeek(); }
+function riResetMults() { fodTolMap = {}; try { localStorage.removeItem(FT_KEY); } catch(e) {} renderHeaderMacros(); renderWeek(); showToast('Seuils FODMAP de départ rétablis'); }
+// ajoute la dose du jour au Bol ; au déjeuner, retire les autres aliments « limités » de la même famille
+function riToBol(id, k) {
+  const t = (riCfg().tests || []).find(x => x.id === id); if (!t) return;
+  const f = foodsById[t.food]; if (!f) return;
+  const g = t.doses[k - 1] - (t.extra_from || 0);
+  let list = (leuMeals[t.slot] || []).filter(i => i.id !== t.food);
+  if (t.slot !== 'r1') list = list.filter(i => { const x = foodsById[i.id]; return !(x && ['Légumes cuits', 'Crudités'].includes(x.c) && x.fodSt === 'limité' && x.fodFams.some(fm => t.fams.includes(fm))); });
+  if (g > 0) list.push({ id: t.food, grams: g });
+  leuMeals[t.slot] = list; leuActiveMeal = t.slot; saveLeuMeals();
+  weekGoBol(`${nm(f)} ${fmt(g)} g ajouté (${t.where || mealCfg(t.slot).label}, test ${t.label.toLowerCase()} J${k})`);
+}
+// bandeau du Bol les jours de test
+function riBannerHtml() {
+  const cfg = riCfg(); if (!cfg) return '';
+  const today = todayStr(), st = riState();
+  for (const [i, t] of (cfg.tests || []).entries()) {
+    const j = riDays(i).indexOf(today); if (j < 0) continue;
+    const res = (st.results || {})[t.id] || {}, R = riResult(t);
+    if (j > 0 && !res[j]) return `<div class="wk-note" style="margin:0 2px 10px">🧪 Test ${esc(t.label.toLowerCase())} : notez d'abord les symptômes de J${j} (<a href="#" onclick="currentTab='week';setActiveTab('week');weekView='tolerance';render();return false">Tolérance</a>) pour débloquer la dose du jour.</div>`;
+    if (j > 0 && (res[j] === 'nets' || (R.done && R.ok <= j))) return '';
+    const f = foodsById[t.food], inBol = (leuMeals[t.slot] || []).some(x => x.id === t.food && num(x.grams) === t.doses[j] - (t.extra_from || 0));
+    return `<div class="wk-note" style="margin:0 2px 10px">🧪 Test ${esc(t.label.toLowerCase())}, J${j + 1} : ${esc(f ? nm(f) : t.food)} ${fmt(t.doses[j])} g${t.extra_from ? ' au total' : ''} (${esc(t.where || mealCfg(t.slot).label)}). ${inBol ? '✓ Dans le Bol.' : `<a href="#" onclick="riToBol('${t.id}',${j + 1});return false">Ajouter au Bol</a>.`} <a href="#" onclick="currentTab='week';setActiveTab('week');weekView='tolerance';render();return false">Noter les symptômes</a></div>`;
+  }
+  return '';
+}
+function riHtml() {
+  const cfg = riCfg();
+  if (!cfg) return `<div class="wk-sub">Aucun protocole de réintroduction dans routine_alimentaire.json.</div>`;
+  const st = riState(), today = todayStr(), tests = cfg.tests || [];
+  let h = `<div class="wk-sub">Les portions FODMAP de l'app sont celles de la phase d'éviction, prévue pour le syndrome de l'intestin irritable. Ces tests mesurent votre propre tolérance, une famille à la fois : 3 jours de doses croissantes, puis ${cfg.washout_days || 4} jours de retour au programme. Chaque résultat élargit (ou resserre) les portions de la famille dans tout l'app : Bol, Semaine et Marché.</div>`;
+  h += `<div class="wk-meal"><label class="wk-note" style="display:flex;gap:8px;align-items:center">Début des tests (un lundi) <input type="date" value="${esc(riStart())}" onchange="riSetStart(this.value)"></label>`;
+  h += `<div class="wk-note">À noter chaque jour de test, jusqu'au lendemain matin : ${esc((cfg.symptoms || []).join(', '))}. Le reste des repas suit le programme habituel. Pendant un test, le voyant Reflux signale la dose : c'est attendu.</div></div>`;
+  tests.forEach((t, i) => {
+    const days = riDays(i), f = foodsById[t.food], res = (st.results || {})[t.id] || {}, R = riResult(t);
+    const wash = [riAdd(days[2], 1), riAdd(days[2], cfg.washout_days || 4)];
+    h += `<div class="wk-sec">Semaine ${i + 1} · ${esc(t.label)} — ${esc(f ? nm(f) : t.food)}</div><div class="wk-meal">`;
+    h += `<div class="wk-note">${esc(t.how)}${t.decides ? ` Ce test décide ${esc(t.decides)}.` : ''}</div>`;
+    days.forEach((d, j) => {
+      const k = j + 1, isToday = d === today, locked = j > 0 && (!res[j] || res[j] === 'nets' || (R.done && R.ok < k));
+      h += `<div class="wk-check" style="cursor:default${isToday ? ';background:rgba(120,160,255,0.10)' : ''}"><span class="wk-check-name">J${k} · ${esc(riLabel(d))}${isToday ? ' · aujourd’hui' : ''}<span class="wk-check-note">${esc(f ? nm(f) : '')} ${fmt(t.doses[j])} g${t.extra_from ? ` au total : +${fmt(t.doses[j] - t.extra_from)} g dans le jus` : ` · ${esc(t.where || mealCfg(t.slot).label)}`}</span></span>`;
+      h += `<span style="display:flex;gap:6px;align-items:center">${locked ? '' : `<button class="wk-view" onclick="riToBol('${t.id}',${k})">Au Bol</button>`}<select onchange="riSetRes('${t.id}',${k},this.value)"${locked && !res[k] ? ' disabled' : ''}>${RI_LEVELS.map(([v, l]) => `<option value="${v}"${(res[k] || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></span></div>`;
+    });
+    h += `<div class="wk-note">Retour au programme : ${esc(riLabel(wash[0]))} → ${esc(riLabel(wash[1]).replace(/\.$/, ''))}. Symptômes nets : arrêter le test, attendre qu'ils passent, puis reprendre la semaine suivante.</div>`;
+    if (R.done) {
+      const cur = fodTol(t.fams[0]), applied = Math.abs(cur - R.mult) < 1e-9;
+      const txt = R.ok ? `tolérance jusqu'à ${fmt(R.g)} g → ×${fmt(R.mult, 1)} pour ${t.fams.join(', ')}` : (R.mult < 1 ? `symptômes dès la première dose → ×0,5 (plus sensible que la moyenne)` : `symptômes dès la première dose → on garde ×1`);
+      h += `<div class="wk-note"><b>Résultat :</b> ${esc(txt)}. ${applied ? '✓ Appliqué.' : `<button class="wk-view" onclick="riApply('${t.id}')">Appliquer</button>`}</div>`;
+      if (t.id === 'betterave' && R.ok) h += `<div class="wk-note">La betterave contient aussi des fructanes : sa portion suit le plus petit des deux réglages (fructanes ×${fmt(fodTol('fructanes'), 1)}, GOS ×${fmt(fodTol('GOS'), 1)}).</div>`;
+    } else if (R.started) h += `<div class="wk-note">En cours.</div>`;
+    h += `<input type="text" placeholder="Remarques" value="${esc((st.notes || {})[t.id] || '')}" onchange="riSetNote('${t.id}',this.value)" style="width:100%;margin-top:6px"></div>`;
+  });
+  const fams = [...new Set([...tests.flatMap(t => t.fams), ...foodList.flatMap(f => f.fodSt === 'limité' ? f.fodFams : [])])];
+  h += `<div class="wk-sec">Réglages par famille</div><div class="wk-meal"><div class="wk-note">×1 = portions de départ (phase d'éviction). Un test réussi les élargit ; vous pouvez aussi régler à la main.</div>`;
+  fams.forEach(fam => {
+    const v = fodTol(fam), ex = foodList.filter(f => f.fodSt === 'limité' && f.fodFams.includes(fam) && f.c === 'Légumes cuits').slice(0, 3);
+    const opts = RI_MULTS.includes(v) ? RI_MULTS : [...RI_MULTS, v].sort((a, b) => a - b);
+    h += `<div class="wk-check" style="cursor:default"><span class="wk-check-name">${esc(fam)}<span class="wk-check-note">${ex.length ? esc(ex.map(f => `${nm(f)} ≤ ${fmt(fgMin(f))} g`).join(' · ')) : ''}</span></span><select onchange="riSetMult('${fam}',this.value)">${opts.map(m => `<option value="${m}"${m === v ? ' selected' : ''}>×${fmt(m, 1)}</option>`).join('')}</select></div>`;
+  });
+  h += `</div>`;
+  if (fodTolSig()) h += `<button class="wk-btn" onclick="riResetMults()">Revenir aux portions de départ (tout à ×1)</button>`;
+  h += `<div class="wk-note" style="margin-top:8px">Sources : protocole de réintroduction de Monash ; doses proposées par Claude. Les réglages restent sur cet appareil.</div>`;
+  return h;
+}
+
 function renderWeek() {
   const c = document.getElementById('mainContent'), P = weekPlan();
   if (!P) { c.innerHTML = `<div class="loading">Aucun programme de semaine dans routine_alimentaire.json.</div>`; return; }
   if (!foodList.length) { c.innerHTML = `<div class="loading">Base nutritionnelle non chargée.</div>`; return; }
   if (!weekDay) weekDay = todayWeekId();
-  const views = [['jours', 'Jours'], ['marche', 'Marché'], ['courses', 'Courses'], ['cuisine', 'Cuisine'], ['regles', 'Règles'], ['imprimer', 'Récap']];
+  const views = [['jours', 'Jours'], ['marche', 'Marché'], ['courses', 'Courses'], ['cuisine', 'Cuisine'], ['regles', 'Règles'], ['tolerance', 'Tolérance'], ['imprimer', 'Récap']];
   let html = `<div class="wk-title">${esc(P.name)}</div><div class="wk-sub">${esc(P.status || '')}</div>`;
   html += `<div class="wk-views">` + views.map(([k, l]) => `<button class="wk-view${k === weekView ? ' active' : ''}" onclick="weekSetView('${k}')">${l}</button>`).join('') + `</div>`;
   if (P.applied && weekView !== 'marche') html += `<div class="wk-note" style="margin:-4px 2px 10px">🧺 Semaine adaptée au marché du ${esc(P.applied.date.slice(8, 10))}/${esc(P.applied.date.slice(5, 7))} (${esc(P.applied.trio.map(id => (mkCat(id) || {}).label || id).join(', '))}). <a href="#" onclick="weekSetView('marche');return false">Voir ou annuler</a></div>`;
@@ -2753,6 +2908,7 @@ function renderWeek() {
   else if (weekView === 'cuisine') html += weekBatchHtml(P);
   else if (weekView === 'regles') html += weekRulesHtml(P);
   else if (weekView === 'imprimer') html += weekPrintHtml(P);
+  else if (weekView === 'tolerance') html += riHtml();
   else html += weekDaysHtml(P);
   c.innerHTML = html;
 }
