@@ -1,7 +1,7 @@
 {
   "meta": {
-    "version": "1.7.1",
-    "date": "2026-11-24",
+    "version": "1.8.0",
+    "date": "2026-12-01",
     "eating_window": "8h00–18h30 (~10h30)",
     "target_kcal": 2900,
     "target_protein_g": 130,
@@ -24,6 +24,15 @@
     "notes": "Cible protéique révisée le 17/11/2026 : 1,4-1,6 g/kg/jour, soit 119-136 g à 85 kg ; point de visée 130 g (haut de fourchette, part végétale importante). Comptage en protéines brutes. Objectif de seuil de leucine par repas abandonné (champs leucine conservés à titre informatif, seuils à null). Cibles kcal, glucides et lipides inchangées, à revoir avec le planificateur. L'architecture des repas ci-dessous fournit encore ~180 g de protéines : voir pending_adjustments."
   },
   "changelog": [
+    {
+      "date": "2026-12-01",
+      "version": "1.8.0",
+      "changes": [
+        "Onglet Semaine, nouvelle vue « Marché » : cocher les légumes disponibles ; l'app propose le trio de légumes « limités » de la semaine (familles FODMAP différentes, rotation avec les semaines précédentes), répartit les légumes sans limite, donne les quantités en unités d'achat, signale les ingrédients de jus manquants et leurs remplaçants, compense l'énergie (flocons de sarrasin) et vérifie les voyants ; « Appliquer à ma semaine » met à jour Jours, Courses et Récap.",
+        "Nouveaux blocs market_catalog (27 légumes : aliments de la base, mode d'achat, poids d'une pièce, rendement, saison) et market_config (recettes des jus, remplacements).",
+        "Dîner du mardi : 1 tranche de pain maison au lieu de 2, plus de pommes de terre (marge sur les protéines du dîner)."
+      ]
+    },
     {
       "date": "2026-11-24",
       "version": "1.7.1",
@@ -2393,11 +2402,11 @@
               },
               {
                 "id": "pain_maison_flocons_fermentes",
-                "g": 75
+                "g": 50
               },
               {
                 "id": "pommes_de_terre_cuites",
-                "g": 90
+                "g": 140
               },
               {
                 "id": "celerirave_cuit_vapeur",
@@ -2423,7 +2432,7 @@
           },
           "notes": {
             "r2": "Tofu doré à la poêle, quinoa du lot du dimanche.",
-            "diner": "Tartines de pain maison aux sardines, pommes de terre vapeur, persil."
+            "diner": "Tartines de pain maison aux sardines (1 tranche), pommes de terre vapeur, persil."
           },
           "free": {}
         },
@@ -3458,8 +3467,8 @@
             ],
             [
               "Pain maison aux flocons",
-              "2 tranches",
-              "sinon pain au petit épeautre ou au sarrasin"
+              "≈ 125 g",
+              "≈ 2 tranches ; sinon pain au petit épeautre ou au sarrasin"
             ]
           ]
         },
@@ -3564,5 +3573,719 @@
         "Iode : sardines 2 fois par semaine + œufs + skyr couvrent mieux qu'avant, mais restent probablement sous les 150 µg/jour : à revoir avec le bilan (TSH)."
       ]
     }
-  ]
+  ],
+  "market_catalog": [
+    {
+      "id": "carotte",
+      "label": "Carottes",
+      "cooked": "carotte_cuite_vapeur",
+      "raw": "carotte_crue_crudite",
+      "use": [
+        "cuit",
+        "jus"
+      ],
+      "buy": {
+        "mode": "kg",
+        "unit_g": null,
+        "unit_s": null,
+        "unit_p": null
+      },
+      "yield": 0.9,
+      "cook_ratio": 1.0,
+      "months": null
+    },
+    {
+      "id": "panais",
+      "label": "Panais",
+      "cooked": "panais_cuit_vapeur",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 150,
+        "unit_s": "panais",
+        "unit_p": "panais"
+      },
+      "yield": 0.85,
+      "cook_ratio": 1.0,
+      "months": [
+        1,
+        2,
+        3,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "blette",
+      "label": "Blettes",
+      "cooked": "blette_bette_cuite",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "botte",
+        "unit_g": 600,
+        "unit_s": "botte",
+        "unit_p": "bottes"
+      },
+      "yield": 0.85,
+      "cook_ratio": 0.75,
+      "months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "id": "courge_spaghetti",
+      "label": "Courge spaghetti",
+      "cooked": "courge_spaghetti_cuite",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 1200,
+        "unit_s": "courge spaghetti",
+        "unit_p": "courges spaghetti"
+      },
+      "yield": 0.65,
+      "cook_ratio": 1.0,
+      "months": [
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "potimarron",
+      "label": "Potimarron",
+      "cooked": "potimarron_vapeur",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 900,
+        "unit_s": "potimarron",
+        "unit_p": "potimarrons"
+      },
+      "yield": 0.85,
+      "cook_ratio": 1.0,
+      "months": [
+        1,
+        2,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "pommes_de_terre",
+      "label": "Pommes de terre",
+      "cooked": "pommes_de_terre_cuites",
+      "raw": null,
+      "use": [
+        "feculent"
+      ],
+      "buy": {
+        "mode": "kg",
+        "unit_g": null,
+        "unit_s": null,
+        "unit_p": null
+      },
+      "yield": 0.9,
+      "cook_ratio": 1.0,
+      "months": null
+    },
+    {
+      "id": "butternut",
+      "label": "Butternut",
+      "cooked": "butternut_vapeur",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 1000,
+        "unit_s": "butternut",
+        "unit_p": "butternuts"
+      },
+      "yield": 0.75,
+      "cook_ratio": 1.0,
+      "months": [
+        1,
+        2,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "celeri_rave",
+      "label": "Céleri-rave",
+      "cooked": "celerirave_cuit_vapeur",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 700,
+        "unit_s": "céleri-rave",
+        "unit_p": "céleris-raves"
+      },
+      "yield": 0.8,
+      "cook_ratio": 1.0,
+      "months": [
+        1,
+        2,
+        3,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "rutabaga",
+      "label": "Rutabaga",
+      "cooked": "rutabaga_cuit",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 500,
+        "unit_s": "rutabaga",
+        "unit_p": "rutabagas"
+      },
+      "yield": 0.85,
+      "cook_ratio": 1.0,
+      "months": [
+        1,
+        2,
+        3,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "navet",
+      "label": "Navets",
+      "cooked": "navet_cuit_vapeur",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "kg",
+        "unit_g": null,
+        "unit_s": null,
+        "unit_p": null
+      },
+      "yield": 0.85,
+      "cook_ratio": 1.0,
+      "months": [
+        1,
+        2,
+        3,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "endive",
+      "label": "Endives",
+      "cooked": "endive_chicoree_cuite",
+      "raw": "endive_chicon",
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 120,
+        "unit_s": "endive",
+        "unit_p": "endives"
+      },
+      "yield": 0.9,
+      "cook_ratio": 0.85,
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "choux_bruxelles",
+      "label": "Choux de Bruxelles",
+      "cooked": "choux_de_bruxelles_vapeur",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "kg",
+        "unit_g": null,
+        "unit_s": null,
+        "unit_p": null
+      },
+      "yield": 0.85,
+      "cook_ratio": 1.0,
+      "months": [
+        1,
+        2,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "chou_vert",
+      "label": "Chou vert ou blanc",
+      "cooked": "chou_blancvert_cuit",
+      "raw": "chou_blanc_cru",
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 1200,
+        "unit_s": "chou",
+        "unit_p": "choux"
+      },
+      "yield": 0.8,
+      "cook_ratio": 0.9,
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "chou_fleur",
+      "label": "Chou-fleur",
+      "cooked": "choufleur_vapeur",
+      "raw": "chou_fleur_cru",
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 900,
+        "unit_s": "chou-fleur",
+        "unit_p": "choux-fleurs"
+      },
+      "yield": 0.6,
+      "cook_ratio": 1.0,
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "epinards",
+      "label": "Épinards",
+      "cooked": "epinards_cuits_vapeur",
+      "raw": "epinards_crus_crudite",
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "kg",
+        "unit_g": null,
+        "unit_s": null,
+        "unit_p": null
+      },
+      "yield": 0.9,
+      "cook_ratio": 0.5,
+      "months": [
+        3,
+        4,
+        5,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "id": "brocoli",
+      "label": "Brocoli",
+      "cooked": "brocoli_cuit_vapeur",
+      "raw": "brocoli_cru",
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 400,
+        "unit_s": "brocoli",
+        "unit_p": "brocolis"
+      },
+      "yield": 0.7,
+      "cook_ratio": 1.0,
+      "months": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "id": "romanesco",
+      "label": "Chou romanesco",
+      "cooked": "chou_romanesco_vapeur",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 600,
+        "unit_s": "romanesco",
+        "unit_p": "romanescos"
+      },
+      "yield": 0.6,
+      "cook_ratio": 1.0,
+      "months": [
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "poireau",
+      "label": "Poireaux",
+      "cooked": "poireau_cuit",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 200,
+        "unit_s": "poireau",
+        "unit_p": "poireaux"
+      },
+      "yield": 0.6,
+      "cook_ratio": 1.0,
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "topinambour",
+      "label": "Topinambours",
+      "cooked": "topinambour_cuit",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "kg",
+        "unit_g": null,
+        "unit_s": null,
+        "unit_p": null
+      },
+      "yield": 0.8,
+      "cook_ratio": 1.0,
+      "months": [
+        1,
+        2,
+        3,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "kale",
+      "label": "Kale (chou frisé)",
+      "cooked": "chou_vert_kale_cuit",
+      "raw": "kale_cru",
+      "use": [
+        "jus"
+      ],
+      "buy": {
+        "mode": "botte",
+        "unit_g": 250,
+        "unit_s": "botte",
+        "unit_p": "bottes"
+      },
+      "yield": 0.7,
+      "cook_ratio": 0.8,
+      "months": [
+        1,
+        2,
+        3,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "mache",
+      "label": "Mâche",
+      "cooked": null,
+      "raw": "mache",
+      "use": [
+        "jus",
+        "cru"
+      ],
+      "buy": {
+        "mode": "kg",
+        "unit_g": null,
+        "unit_s": null,
+        "unit_p": null
+      },
+      "yield": 0.95,
+      "cook_ratio": 1.0,
+      "months": [
+        1,
+        2,
+        3,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "cresson",
+      "label": "Cresson",
+      "cooked": null,
+      "raw": "cresson",
+      "use": [
+        "cru",
+        "jus"
+      ],
+      "buy": {
+        "mode": "botte",
+        "unit_g": 150,
+        "unit_s": "botte",
+        "unit_p": "bottes"
+      },
+      "yield": 0.8,
+      "cook_ratio": 1.0,
+      "months": [
+        3,
+        4,
+        5,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "id": "radis_noir",
+      "label": "Radis noir",
+      "cooked": null,
+      "raw": "radis_noir",
+      "use": [
+        "cru"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 300,
+        "unit_s": "radis noir",
+        "unit_p": "radis noirs"
+      },
+      "yield": 0.85,
+      "cook_ratio": 1.0,
+      "months": [
+        1,
+        2,
+        3,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "chou_rouge",
+      "label": "Chou rouge",
+      "cooked": null,
+      "raw": "chou_rouge_cru_crudite",
+      "use": [
+        "cru"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 1000,
+        "unit_s": "chou rouge",
+        "unit_p": "choux rouges"
+      },
+      "yield": 0.8,
+      "cook_ratio": 1.0,
+      "months": [
+        1,
+        2,
+        3,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "betterave",
+      "label": "Betterave crue",
+      "cooked": null,
+      "raw": "betterave_crue_crudite",
+      "use": [
+        "jus"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 150,
+        "unit_s": "betterave",
+        "unit_p": "betteraves"
+      },
+      "yield": 0.85,
+      "cook_ratio": 1.0,
+      "months": null
+    },
+    {
+      "id": "gingembre",
+      "label": "Gingembre frais",
+      "cooked": null,
+      "raw": null,
+      "use": [
+        "jus"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 100,
+        "unit_s": "morceau",
+        "unit_p": "morceaux"
+      },
+      "yield": 0.9,
+      "cook_ratio": 1.0,
+      "months": null
+    },
+    {
+      "id": "citron",
+      "label": "Citrons",
+      "cooked": "citron_jus_30ml",
+      "raw": null,
+      "use": [
+        "jus"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 100,
+        "unit_s": "citron",
+        "unit_p": "citrons"
+      },
+      "yield": 0.35,
+      "cook_ratio": 1.0,
+      "months": null,
+      "note": "rendement = jus obtenu par citron"
+    },
+    {
+      "id": "persil",
+      "label": "Persil",
+      "cooked": "persil_frais",
+      "raw": null,
+      "use": [
+        "herbe"
+      ],
+      "buy": {
+        "mode": "botte",
+        "unit_g": 100,
+        "unit_s": "botte",
+        "unit_p": "bottes"
+      },
+      "yield": 0.8,
+      "cook_ratio": 1.0,
+      "months": null
+    }
+  ],
+  "market_config": {
+    "note": "Poids d'une pièce, rendement (part comestible) et rapport cuit/cru : estimations de Claude (24/11/2026), à corriger à l'usage.",
+    "juices": {
+      "jus_legumes_matin_hiver": {
+        "per_g": 160,
+        "ingr": {
+          "carotte": 100,
+          "mache": 50,
+          "kale": 50,
+          "betterave": 20,
+          "gingembre": 10
+        }
+      },
+      "jus_legumes_midi_hiver": {
+        "per_g": 180,
+        "ingr": {
+          "carotte": 100,
+          "mache": 50,
+          "kale": 50,
+          "gingembre": 5,
+          "citron": 17
+        }
+      }
+    },
+    "juice_subs": {
+      "mache": [
+        "cresson",
+        "epinards"
+      ],
+      "kale": [
+        "cresson",
+        "chou_vert",
+        "epinards"
+      ],
+      "betterave": [],
+      "carotte": []
+    },
+    "salad_subs": {
+      "mache": [
+        "cresson",
+        "radis_noir"
+      ]
+    },
+    "limited_max_g": 80,
+    "limited_min_g": 40,
+    "min_hosts": 3
+  }
 }
