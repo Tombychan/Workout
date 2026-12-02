@@ -2897,7 +2897,7 @@ function mkPropose(P) {
   const shop = Object.entries(tot).map(([cid, t]) => {
     const c = mkCat(cid); if (!c) return null;
     const role = c.use.includes('cuit') ? mkClass(c) : 'jus';
-    const note = (role === 'limited' || role === 'generous' ? `${t.meals} repas, portions de ${fmt(t.c / Math.max(1, t.meals))} g` : role === 'free' ? `${t.meals} repas${t.juice ? ' + jus' : ''}` : c.use.includes('feculent') ? `${t.meals} repas` : c.use.includes('herbe') ? 'assaisonnement' : 'jus et crudités')
+    const note = ((role === 'limited' || role === 'generous') && t.meals > 0 ? `${t.meals} repas, portions de ${fmt(t.c / Math.max(1, t.meals))} g${t.juice ? ' + jus' : ''}` : (role === 'limited' || role === 'generous') ? 'jus et crudités' : role === 'free' ? `${t.meals} repas${t.juice ? ' + jus' : ''}` : c.use.includes('feculent') ? `${t.meals} repas` : c.use.includes('herbe') ? 'assaisonnement' : 'jus et crudités')
       + (!avail(c) ? ' · non coché : à remplacer' : '');
     return { c, role, line: [c.label, mkBuy(c, t.c, t.r), note] };
   }).filter(Boolean).sort((a, b) => (order.indexOf(a.role) + 1 || 9) - (order.indexOf(b.role) + 1 || 9));

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "1.9.1",
+    "version": "1.10.0",
     "date": "2026-12-01",
     "eating_window": "8h00–18h30 (~10h30)",
     "target_kcal": 2900,
@@ -22,7 +22,7 @@
     "leucine_thresholds_per_day": null,
     "leucine_threshold_g": null,
     "notes": "Cible protéique révisée le 17/11/2026 : 1,4-1,6 g/kg/jour, soit 119-136 g à 85 kg ; point de visée 130 g (haut de fourchette, part végétale importante). Comptage en protéines brutes. Objectif de seuil de leucine par repas abandonné (champs leucine conservés à titre informatif, seuils à null). Cibles kcal, glucides et lipides inchangées, à revoir avec le planificateur. L'architecture des repas ci-dessous fournit encore ~180 g de protéines : voir pending_adjustments.",
-    "changelog": "v1.9.1 (2026-12-02) : radis daikon au catalogue du marché (cuit en grosse portion, ou cru en remplacement de la mâche). v1.9.0 (2026-12-01) : vue Tolérance (réintroduction des FODMAP, multiplicateurs par famille) ; catalogue du marché : vert de poireau, pleurotes, frisée ou scarole, saisons revues, classe « grosse portion » (≥ 120 g) ; dîners de lundi, vendredi et dimanche : courge spaghetti 70 g + carottes (fructanes partagés avec le potimarron) ; jeudi midi : blettes au lieu de la courge spaghetti. Marché : 4 légumes sans limite au plus par semaine, en rotation. "
+    "changelog": "v1.10.0 (2026-12-02) : catalogue du marché : courges (musquée, potiron, kabocha, patidou, poivrée, pâtisson), choux (Milan, pointu, chinois, pak choï, chou-rave), fenouil, radis Blue Meat et Green Meat, poire de terre ; kale et chou rouge proposés cuits. v1.9.1 (2026-12-02) : radis daikon au catalogue du marché (cuit en grosse portion, ou cru en remplacement de la mâche). v1.9.0 (2026-12-01) : vue Tolérance (réintroduction des FODMAP, multiplicateurs par famille) ; catalogue du marché : vert de poireau, pleurotes, frisée ou scarole, saisons revues, classe « grosse portion » (≥ 120 g) ; dîners de lundi, vendredi et dimanche : courge spaghetti 70 g + carottes (fructanes partagés avec le potimarron) ; jeudi midi : blettes au lieu de la courge spaghetti. Marché : 4 légumes sans limite au plus par semaine, en rotation. "
   },
   "changelog": [
     {
@@ -3704,6 +3704,32 @@
       "bot": "cucurbitacées"
     },
     {
+      "id": "kabocha",
+      "label": "Courge japonaise (kabocha)",
+      "cooked": "courge_kabocha_cuite",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 1200,
+        "unit_s": "kabocha",
+        "unit_p": "kabochas"
+      },
+      "yield": 0.8,
+      "cook_ratio": 0.95,
+      "months": [
+        1,
+        2,
+        9,
+        10,
+        11,
+        12
+      ],
+      "bot": "cucurbitacées"
+    },
+    {
       "id": "pommes_de_terre",
       "label": "Pommes de terre",
       "cooked": "pommes_de_terre_cuites",
@@ -3745,6 +3771,133 @@
         10,
         11,
         12
+      ],
+      "bot": "cucurbitacées"
+    },
+    {
+      "id": "courge_musquee",
+      "label": "Courge musquée (Provence, sucrine du Berry, longue de Nice)",
+      "cooked": "courge_musquee_cuite",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "poids"
+      },
+      "yield": 0.75,
+      "cook_ratio": 0.95,
+      "months": [
+        1,
+        2,
+        3,
+        9,
+        10,
+        11,
+        12
+      ],
+      "bot": "cucurbitacées",
+      "note": "Vendue en tranches : prendre la quantité indiquée."
+    },
+    {
+      "id": "potiron",
+      "label": "Potiron et grosses courges (rouge vif, galeuse, bleue de Hongrie)",
+      "cooked": "potiron_cuit",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "poids"
+      },
+      "yield": 0.7,
+      "cook_ratio": 0.95,
+      "months": [
+        1,
+        2,
+        3,
+        9,
+        10,
+        11,
+        12
+      ],
+      "bot": "cucurbitacées",
+      "note": "Vendu en tranches : prendre la quantité indiquée."
+    },
+    {
+      "id": "patidou",
+      "label": "Patidou ou delicata",
+      "cooked": "patidou_cuit",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 500,
+        "unit_s": "patidou",
+        "unit_p": "patidous"
+      },
+      "yield": 0.75,
+      "cook_ratio": 0.95,
+      "months": [
+        1,
+        2,
+        9,
+        10,
+        11,
+        12
+      ],
+      "bot": "cucurbitacées"
+    },
+    {
+      "id": "courge_poivree",
+      "label": "Courge poivrée (acorn)",
+      "cooked": "courge_poivree_cuite",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 700,
+        "unit_s": "courge poivrée",
+        "unit_p": "courges poivrées"
+      },
+      "yield": 0.75,
+      "cook_ratio": 0.95,
+      "months": [
+        1,
+        2,
+        9,
+        10,
+        11,
+        12
+      ],
+      "bot": "cucurbitacées"
+    },
+    {
+      "id": "patisson",
+      "label": "Pâtisson",
+      "cooked": "patisson_cuit",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 400,
+        "unit_s": "pâtisson",
+        "unit_p": "pâtissons"
+      },
+      "yield": 0.85,
+      "cook_ratio": 0.95,
+      "months": [
+        6,
+        7,
+        8,
+        9,
+        10
       ],
       "bot": "cucurbitacées"
     },
@@ -3905,6 +4058,170 @@
         12
       ],
       "bot": "brassicacées"
+    },
+    {
+      "id": "chou_milan",
+      "label": "Chou de Milan",
+      "cooked": "chou_de_milan_cuit",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 1000,
+        "unit_s": "chou de Milan",
+        "unit_p": "choux de Milan"
+      },
+      "yield": 0.8,
+      "cook_ratio": 0.9,
+      "months": [
+        1,
+        2,
+        3,
+        10,
+        11,
+        12
+      ],
+      "bot": "brassicacées"
+    },
+    {
+      "id": "chou_pointu",
+      "label": "Chou pointu (cœur de bœuf)",
+      "cooked": "chou_pointu_cuit",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 800,
+        "unit_s": "chou pointu",
+        "unit_p": "choux pointus"
+      },
+      "yield": 0.85,
+      "cook_ratio": 0.9,
+      "months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "bot": "brassicacées"
+    },
+    {
+      "id": "chou_chinois",
+      "label": "Chou chinois (pé-tsaï)",
+      "cooked": "chou_chinois_cuit",
+      "raw": "chou_chinois_cru",
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 1000,
+        "unit_s": "chou chinois",
+        "unit_p": "choux chinois"
+      },
+      "yield": 0.85,
+      "cook_ratio": 0.85,
+      "months": [
+        1,
+        2,
+        3,
+        10,
+        11,
+        12
+      ],
+      "bot": "brassicacées"
+    },
+    {
+      "id": "pak_choi",
+      "label": "Pak choï",
+      "cooked": "pak_choi_cuit",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 250,
+        "unit_s": "pak choï",
+        "unit_p": "pak choïs"
+      },
+      "yield": 0.85,
+      "cook_ratio": 0.85,
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        9,
+        10,
+        11,
+        12
+      ],
+      "bot": "brassicacées"
+    },
+    {
+      "id": "chou_rave",
+      "label": "Chou-rave",
+      "cooked": "chourave_cuit",
+      "raw": "chourave_cru",
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 300,
+        "unit_s": "chou-rave",
+        "unit_p": "choux-raves"
+      },
+      "yield": 0.75,
+      "cook_ratio": 0.95,
+      "months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "bot": "brassicacées"
+    },
+    {
+      "id": "fenouil",
+      "label": "Fenouil",
+      "cooked": "fenouil_cuit_vapeur",
+      "raw": "fenouil_cru",
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 300,
+        "unit_s": "fenouil",
+        "unit_p": "fenouils"
+      },
+      "yield": 0.75,
+      "cook_ratio": 0.95,
+      "months": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "bot": "apiacées"
     },
     {
       "id": "chou_fleur",
@@ -4113,12 +4430,37 @@
       "bot": "astéracées"
     },
     {
+      "id": "yacon",
+      "label": "Poire de terre (yacón)",
+      "cooked": "yacon_cru",
+      "raw": null,
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "kg",
+        "unit_g": null,
+        "unit_s": null,
+        "unit_p": null
+      },
+      "yield": 0.85,
+      "cook_ratio": 1,
+      "months": [
+        1,
+        2,
+        11,
+        12
+      ],
+      "bot": "astéracées"
+    },
+    {
       "id": "kale",
       "label": "Kale (chou frisé)",
-      "cooked": "chou_vert_kale_cuit",
+      "cooked": "kale_cuit",
       "raw": "kale_cru",
       "use": [
-        "jus"
+        "jus",
+        "cuit"
       ],
       "buy": {
         "mode": "botte",
@@ -4274,12 +4616,63 @@
       "bot": "brassicacées"
     },
     {
-      "id": "chou_rouge",
-      "label": "Chou rouge",
+      "id": "radis_blue_meat",
+      "label": "Radis Blue Meat (chair violette)",
       "cooked": null,
-      "raw": "chou_rouge_cru_crudite",
+      "raw": "radis_blue_meat_cru",
       "use": [
         "cru"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 400,
+        "unit_s": "radis Blue Meat",
+        "unit_p": "radis Blue Meat"
+      },
+      "yield": 0.9,
+      "cook_ratio": 1,
+      "months": [
+        1,
+        2,
+        10,
+        11,
+        12
+      ],
+      "bot": "brassicacées"
+    },
+    {
+      "id": "radis_green_meat",
+      "label": "Radis Green Meat (chair verte)",
+      "cooked": null,
+      "raw": "radis_green_meat_cru",
+      "use": [
+        "cru"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 400,
+        "unit_s": "radis Green Meat",
+        "unit_p": "radis Green Meat"
+      },
+      "yield": 0.9,
+      "cook_ratio": 1,
+      "months": [
+        1,
+        2,
+        10,
+        11,
+        12
+      ],
+      "bot": "brassicacées"
+    },
+    {
+      "id": "chou_rouge",
+      "label": "Chou rouge",
+      "cooked": "chou_rouge_cuit",
+      "raw": "chou_rouge_cru_crudite",
+      "use": [
+        "cru",
+        "cuit"
       ],
       "buy": {
         "mode": "pièce",
@@ -4420,6 +4813,8 @@
         "cresson",
         "frisee_scarole",
         "daikon",
+        "radis_green_meat",
+        "radis_blue_meat",
         "radis_noir"
       ]
     },
