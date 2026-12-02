@@ -123,6 +123,32 @@ body {
 /* Content */
 .content { padding: 12px 12px; }
 
+/* Aliments : tableau de la base */
+.al-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.al-bar input[type=search] { flex: 1 1 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-card); font-size: 0.9rem; font-family: 'DM Sans', sans-serif; }
+.al-bar select { flex: 1 1 30%; min-width: 0; padding: 6px 4px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-card); font-size: 0.74rem; font-family: 'DM Sans', sans-serif; color: var(--text); }
+.al-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--text-muted); margin: 2px 2px 6px; }
+.al-meta label { display: flex; gap: 4px; align-items: center; }
+.al-wrap { overflow: auto; max-height: calc(100vh - 300px); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-card); -webkit-overflow-scrolling: touch; }
+.al-table { border-collapse: separate; border-spacing: 0; font-size: 0.74rem; width: max-content; min-width: 100%; }
+.al-table th, .al-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; font-family: 'DM Mono', monospace; }
+.al-table th { position: sticky; top: 0; background: var(--bg); z-index: 2; font-family: 'DM Sans', sans-serif; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none; }
+.al-table th small { display: block; font-weight: 400; font-size: 0.62rem; }
+.al-table th.al-sorted { color: var(--text); }
+.al-table td:first-child, .al-table th:first-child { position: sticky; left: 0; text-align: left; white-space: normal; min-width: 118px; max-width: 40vw; font-family: 'DM Sans', sans-serif; border-right: 1px solid var(--border); }
+.al-table td:first-child { background: var(--bg-card); z-index: 1; font-weight: 600; }
+.al-table th:first-child { z-index: 3; }
+.al-table td.al-txt { text-align: left; font-family: 'DM Sans', sans-serif; }
+.al-table td small { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.64rem; }
+.al-table tbody tr { cursor: pointer; }
+.al-table tbody tr:hover td { background: rgba(120,160,255,0.08); }
+.al-panel { background: var(--bg); border-radius: var(--radius-sm); padding: 14px; overflow: auto; max-height: 100%; font-size: 0.8rem; }
+.al-panel h3 { font-size: 1rem; margin: 0 0 2px; }
+.al-panel h4 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin: 12px 0 4px; }
+.al-kv { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+.al-kv span:nth-child(even) { font-family: 'DM Mono', monospace; text-align: right; }
+.al-panel p { margin: 4px 0; line-height: 1.4; }
+
 /* Meal Card */
 .meal-card {
   background: var(--bg-card);
@@ -769,6 +795,7 @@ body {
   <button class="nav-tab" data-tab="meals">Repas</button>
   <button class="nav-tab active" data-tab="bol">Bol</button>
   <button class="nav-tab" data-tab="week">Semaine</button>
+  <button class="nav-tab" data-tab="aliments">Aliments</button>
   <button class="nav-tab" data-tab="journal">Journal</button>
   <button class="nav-tab" data-tab="suppl">Suppl.</button>
   <button class="nav-tab" data-tab="info">Infos</button>
@@ -1034,12 +1061,13 @@ function render() {
   
   document.getElementById('headerVersion').textContent = 'v' + routine.meta.version;
   renderHeaderMacros();
-  if (currentTab === 'bol' || currentTab === 'journal' || currentTab === 'week') document.getElementById('dateNavContainer').innerHTML = '';
+  if (currentTab === 'bol' || currentTab === 'journal' || currentTab === 'week' || currentTab === 'aliments') document.getElementById('dateNavContainer').innerHTML = '';
   else renderDateNav();
   syncStickyOffset();
   
   switch(currentTab) {
     case 'meals': renderMeals(); break;
+    case 'aliments': renderAliments(); break;
     case 'suppl': renderSupplements(); break;
     case 'info': renderInfo(); break;
     case 'data': renderData(); break;
@@ -2041,6 +2069,158 @@ function bolDeleteTemplate() {
   if (i < 0) return showToast('Sélectionne d’abord un de tes modèles ★');
   if (!confirm(`Supprimer « ${userTemplates[i].name} » ?`)) return;
   userTemplates.splice(i, 1); saveTemplates(); renderBol();
+}
+
+// ── Aliments : la base nutritionnelle en tableau (recherche, filtres, tri, fiche, export) ──
+const AL_KEY = 'nt-aliments-v1';
+// [champ de la base, libellé, unité, décimales, proportionnel à la portion]
+const AL_COLS = {
+  portion: ['Portion type (g)', 'Portion', 'g', 0, false], kcal: ['kcal/100g', 'Énergie', 'kcal', 0, true],
+  pr: ['Prot (g/100g)', 'Prot.', 'g', 1, true], li: ['Lip (g/100g)', 'Lip.', 'g', 1, true], gl: ['Glu (g/100g)', 'Gluc.', 'g', 1, true],
+  fib: ['Fibres (g/100g)', 'Fibres', 'g', 1, true], leu: ['Leucine /100g (g)', 'Leucine', 'g', 2, true],
+  mg: ['Mg (mg/100g)', 'Mg', 'mg', 0, true], zn: ['Zn (mg/100g)', 'Zn', 'mg', 1, true], fe: ['Fe (mg/100g)', 'Fer', 'mg', 1, true],
+  k: ['K (mg/100g)', 'K', 'mg', 0, true], na: ['Na (mg/100g)', 'Na', 'mg', 0, true], osm: ['Ch. osmot. rénale (mOsm/100g)', 'Charge rénale', 'mOsm', 0, true],
+  vitc: ['Vit C (mg/100g)', 'Vit. C', 'mg', 0, true], k1: ['Vit K1 (µg/100g)', 'Vit. K1', 'µg', 0, true], chol: ['Choline (mg/100g)', 'Choline', 'mg', 0, true],
+  o3: ['Ω3 EPA+DHA (mg/100g)', 'EPA+DHA', 'mg', 0, true], poly: ['Polyphén. totaux (mg/100g)', 'Polyphénols', 'mg', 0, true],
+  bcaa: ['BCAA tot. (mg/100g)', 'BCAA', 'mg', 0, true], ile: ['Ile (mg/100g)', 'Ile', 'mg', 0, true], val: ['Val (mg/100g)', 'Val', 'mg', 0, true],
+  met: ['Met (mg/100g)', 'Met', 'mg', 0, true], gly: ['Gly (mg/100g)', 'Gly', 'mg', 0, true], lys: ['Lys (mg/100g)', 'Lys', 'mg', 0, true], trp: ['Trp (mg/100g)', 'Trp', 'mg', 0, true],
+  mx: ['Méthylxanthines (mg/100g)', 'Caféine + théobr.', 'mg', 0, true], ig: ['IG', 'IG', '', 0, false],
+  prix: ['Prix (€/100g)', 'Prix', '€/100 g', 2, false], eprot: ['€/g prot.', 'Prix', '€/g prot.', 3, false], eleu: ['€/g leucine', 'Prix', '€/g leucine', 2, false],
+  fod: [null, 'FODMAP', '', 0, false], soir: ['Soir', 'Soir', '', 0, false], inhib: ['Inhib. Fe/Zn', 'Inhib. Fe/Zn', '', 0, false],
+  slots: ['Créneaux', 'Créneaux', '', 0, false], cat: ['Catégorie', 'Catégorie', '', 0, false], saison: ['Saison (mois)', 'Saison', '', 0, false],
+};
+const AL_VIEWS = [
+  ['macros', 'Macros', ['portion', 'kcal', 'pr', 'li', 'gl', 'fib', 'leu']],
+  ['mineraux', 'Minéraux', ['mg', 'zn', 'fe', 'k', 'na', 'osm']],
+  ['vitamines', 'Vitamines et co', ['vitc', 'k1', 'chol', 'o3', 'poly']],
+  ['aa', 'Acides aminés', ['leu', 'bcaa', 'ile', 'val', 'met', 'gly', 'lys', 'trp']],
+  ['digestion', 'Digestion', ['fod', 'soir', 'ig', 'inhib', 'mx', 'slots']],
+  ['prix', 'Prix', ['portion', 'prix', 'eprot', 'eleu']],
+  ['tout', 'Tout', ['cat', 'portion', 'kcal', 'pr', 'li', 'gl', 'fib', 'leu', 'mg', 'zn', 'fe', 'k', 'na', 'vitc', 'k1', 'chol', 'o3', 'poly', 'bcaa', 'ile', 'val', 'met', 'gly', 'lys', 'trp', 'osm', 'mx', 'fod', 'ig', 'soir', 'inhib', 'slots', 'saison', 'prix', 'eprot', 'eleu']],
+];
+const AL_SLOTS = { r1: 'R1', r2: 'R2', collation: 'Collation', diner: 'Dîner', inter: 'Inter' };
+const AL_MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+let alState = { view: 'macros', per: '100', sort: 'name', dir: 1, cat: '', fod: '', slot: '', q: '' };
+try { alState = Object.assign(alState, JSON.parse(localStorage.getItem(AL_KEY) || '{}'), { q: '' }); } catch(e) {}
+const alNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function alItems() { return Object.values((baseNutritionelle && baseNutritionelle.items) || {}); }
+function alRaw(v, key) {
+  const col = AL_COLS[key];
+  if (key === 'fod') return v['FODMAP statut'] || 'inconnu';
+  if (key === 'slots') return (v['Créneaux'] || []).map(x => AL_SLOTS[String(x).toLowerCase()] || x).join(', ');
+  if (key === 'saison') { const m = v['Saison (mois)']; return Array.isArray(m) && m.length && m.length < 12 ? m.map(x => AL_MONTHS[x - 1]).join(' ') : ''; }
+  const x = v[col[0]];
+  return x;
+}
+function alNum(v, key) {
+  const col = AL_COLS[key], x = alRaw(v, key);
+  if (x == null || x === '' || x === '—' || typeof x === 'object' || isNaN(Number(x))) return null;
+  let n = Number(x);
+  if (col[4] && alState.per === 'portion') n = n * (num(v['Portion type (g)']) || 100) / 100;
+  return n;
+}
+function alFodTxt(v) {
+  const st = v['FODMAP statut'] || 'inconnu', fams = v['FODMAP familles'] || [], g = v['FODMAP portion verte max (g)'];
+  if (st !== 'limité' || !g) return [st === 'aucun' ? 'sans limite' : st, ''];
+  const f = foodsById[v.id], mine = f && f.fodGreen ? fgMin(f) : g;
+  return [`≤ ${fmt(g)} g`, fams.join(', ') + (Math.abs(mine - g) > 0.5 ? ` · vous : ${fmt(mine)} g` : '')];
+}
+function alCell(v, key) {
+  const col = AL_COLS[key];
+  if (key === 'fod') { const [a, b] = alFodTxt(v); return `<td class="al-txt">${esc(a)}${b ? `<small>${esc(b)}</small>` : ''}</td>`; }
+  if (['soir', 'inhib', 'slots', 'cat', 'saison'].includes(key)) return `<td class="al-txt">${esc(alRaw(v, key) || '—')}</td>`;
+  const n = alNum(v, key);
+  if (n == null) return `<td>—</td>`;
+  return `<td>${key === 'leu' && v['Leucine estimée'] ? '≈' : ''}${fmt(n, n !== 0 && Math.abs(n) < 1 && col[3] < 2 ? Math.max(col[3], 1) : col[3])}</td>`;
+}
+function alSave() { try { const { q, ...rest } = alState; localStorage.setItem(AL_KEY, JSON.stringify(rest)); } catch(e) {} }
+function alSet(k, v) { alState[k] = v; alSave(); if (k === 'q') alRenderTable(); else renderAliments(); }
+function alSort(key) { if (alState.sort === key) alState.dir = -alState.dir; else { alState.sort = key; alState.dir = key === 'name' ? 1 : -1; } alSave(); alRenderTable(); }
+function alFiltered() {
+  const q = alNorm(alState.q);
+  let list = alItems().filter(v => {
+    if (q && !alNorm(v.Aliment + ' ' + (v['Catégorie'] || '') + ' ' + (v.Plantes || []).join(' ')).includes(q)) return false;
+    if (alState.cat && v['Catégorie'] !== alState.cat) return false;
+    if (alState.fod && (v['FODMAP statut'] || 'inconnu') !== alState.fod) return false;
+    if (alState.slot && !(v['Créneaux'] || []).map(x => String(x).toLowerCase()).includes(alState.slot)) return false;
+    return true;
+  });
+  const k = alState.sort, d = alState.dir;
+  list.sort((a, b) => {
+    if (k === 'name') return d * a.Aliment.localeCompare(b.Aliment, 'fr');
+    if (k === 'fod') { const ga = a['FODMAP portion verte max (g)'], gb = b['FODMAP portion verte max (g)']; const ra = a['FODMAP statut'] === 'aucun' ? 1e6 : (ga || -1), rb = b['FODMAP statut'] === 'aucun' ? 1e6 : (gb || -1); return d * (ra - rb); }
+    if (['soir', 'inhib', 'slots', 'cat', 'saison'].includes(k)) return d * String(alRaw(a, k) || '').localeCompare(String(alRaw(b, k) || ''), 'fr');
+    const na = alNum(a, k), nb = alNum(b, k);
+    if (na == null && nb == null) return a.Aliment.localeCompare(b.Aliment, 'fr');
+    if (na == null) return 1; if (nb == null) return -1;
+    return d * (na - nb) || a.Aliment.localeCompare(b.Aliment, 'fr');
+  });
+  return list;
+}
+function alRenderTable() {
+  const box = document.getElementById('alTable'); if (!box) return;
+  const view = (AL_VIEWS.find(x => x[0] === alState.view) || AL_VIEWS[0])[2], list = alFiltered();
+  const arrow = k => alState.sort === k ? (alState.dir > 0 ? ' ▲' : ' ▼') : '';
+  let h = `<table class="al-table"><thead><tr><th class="${alState.sort === 'name' ? 'al-sorted' : ''}" onclick="alSort('name')">Aliment${arrow('name')}</th>`;
+  view.forEach(k => { const c = AL_COLS[k], unit = c[4] && alState.per === 'portion' ? `${c[2]} / portion` : (c[4] ? `${c[2]} / 100 g` : c[2]); h += `<th class="${alState.sort === k ? 'al-sorted' : ''}" onclick="alSort('${k}')">${esc(c[1])}${arrow(k)}${unit ? `<small>${esc(unit)}</small>` : ''}</th>`; });
+  h += `</tr></thead><tbody>`;
+  list.forEach(v => { h += `<tr onclick="alOpen('${esc(v.id)}')"><td>${esc(v.Aliment)}${v.Statut ? '<small>inactif</small>' : ''}</td>${view.map(k => alCell(v, k)).join('')}</tr>`; });
+  h += `</tbody></table>`;
+  box.innerHTML = list.length ? h : `<div style="padding:20px;text-align:center;color:var(--text-muted)">Aucun aliment ne correspond.</div>`;
+  const cnt = document.getElementById('alCount'); if (cnt) cnt.textContent = `${list.length} aliment${list.length > 1 ? 's' : ''} sur ${alItems().length}`;
+}
+function renderAliments() {
+  const c = document.getElementById('mainContent'), items = alItems();
+  const cats = [...new Set(items.map(v => v['Catégorie']).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+  const fods = [...new Set(items.map(v => v['FODMAP statut'] || 'inconnu'))].sort((a, b) => a.localeCompare(b, 'fr'));
+  const opt = (v, l, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
+  let h = `<div class="al-bar"><input type="search" id="alSearch" placeholder="Rechercher un aliment, une catégorie, une plante…" value="${esc(alState.q)}" oninput="alSet('q', this.value)">`;
+  h += `<select onchange="alSet('view', this.value)">${AL_VIEWS.map(([v, l]) => opt(v, l, alState.view)).join('')}</select>`;
+  h += `<select onchange="alSet('cat', this.value)">${opt('', 'Toutes catégories', alState.cat)}${cats.map(x => opt(x, x, alState.cat)).join('')}</select>`;
+  h += `<select onchange="alSet('fod', this.value)">${opt('', 'FODMAP : tous', alState.fod)}${fods.map(x => opt(x, 'FODMAP : ' + (x === 'aucun' ? 'sans limite' : x), alState.fod)).join('')}</select>`;
+  h += `<select onchange="alSet('slot', this.value)">${opt('', 'Tous repas', alState.slot)}${Object.entries(AL_SLOTS).map(([k, l]) => opt(k, l, alState.slot)).join('')}</select>`;
+  h += `<select onchange="alSet('per', this.value)">${opt('100', 'Pour 100 g', alState.per)}${opt('portion', 'Par portion type', alState.per)}</select></div>`;
+  h += `<div class="al-meta"><span id="alCount"></span><a href="#" onclick="alExport();return false">Exporter (CSV)</a></div>`;
+  h += `<div class="al-wrap" id="alTable"></div>`;
+  h += `<div class="al-meta" style="margin-top:8px;display:block;line-height:1.4">Touchez un aliment pour sa fiche complète ; touchez un en-tête pour trier. Base v${esc((baseNutritionelle.meta || {}).version || '?')}. Un aliment manque ? Demandez-le à Claude dans le projet Santé : il sera ajouté avec ses valeurs Ciqual et son statut FODMAP vérifié.</div>`;
+  c.innerHTML = h;
+  alRenderTable();
+}
+function alOpen(id) {
+  const v = (baseNutritionelle.items || {})[id]; if (!v) return;
+  const f = foodsById[id], P = num(v['Portion type (g)']) || 100;
+  const val = (key, per) => { const c = AL_COLS[key], x = alRaw(v, key); if (x == null || x === '' || x === '—' || isNaN(Number(x))) return '—'; let n = Number(x); if (per && c[4]) n = n * P / 100; return fmt(n, c[3] === 0 && n !== 0 && Math.abs(n) < 10 && n % 1 !== 0 ? 1 : c[3]) + (c[2] ? ' ' + c[2].replace(' / 100 g', '') : ''); };
+  const kv = keys => `<div class="al-kv">${keys.map(k => `<span>${esc(AL_COLS[k][1])}${AL_COLS[k][0] && AL_COLS[k][4] ? '' : ''}</span><span>${val(k, false)}${AL_COLS[k][4] ? ` · ${val(k, true)}` : ''}</span>`).join('')}</div>`;
+  const [fa, fb] = alFodTxt(v), txt = (l, x) => x ? `<p><b>${esc(l)} :</b> ${esc(x)}</p>` : '';
+  let h = `<div class="al-panel"><h3>${esc(v.Aliment)}</h3><div style="color:var(--text-muted);font-size:0.74rem">${esc(v['Catégorie'] || '')} · portion type ${fmt(P)} g${v.Statut ? ' · ' + esc(v.Statut) : ''}</div>`;
+  h += `<h4>Pour 100 g · par portion</h4>${kv(['kcal', 'pr', 'li', 'gl', 'fib', 'leu'])}`;
+  h += `<h4>Minéraux</h4>${kv(['mg', 'zn', 'fe', 'k', 'na', 'osm'])}`;
+  h += `<h4>Vitamines et autres</h4>${kv(['vitc', 'k1', 'chol', 'o3', 'poly', 'mx'])}`;
+  h += `<h4>Acides aminés</h4>${kv(['bcaa', 'ile', 'val', 'met', 'gly', 'lys', 'trp'])}`;
+  h += `<h4>Digestion et repas</h4><div class="al-kv"><span>FODMAP</span><span>${esc(fa)}${fb ? ' · ' + esc(fb) : ''}</span><span>IG</span><span>${val('ig')}</span><span>Le soir</span><span>${esc(v.Soir || '—')}</span><span>Repas</span><span>${esc(alRaw(v, 'slots') || '—')}</span><span>Portions</span><span>${v['Portion min (g)'] ? `${fmt(v['Portion min (g)'])}-${fmt(v['Portion max (g)'])} g` : '—'}</span><span>Saison</span><span>${esc(alRaw(v, 'saison') || 'toute l\u2019année')}</span></div>`;
+  h += txt('Le soir', v['Soir (motif)']) + txt('FODMAP', v['FODMAP note']) + txt('Source FODMAP', v['FODMAP source']);
+  h += `<h4>Prix</h4>${kv(['prix', 'eprot', 'eleu'])}`;
+  h += `<h4>Notes</h4>` + txt('Source', v['Notes & source']) + txt('Digestion', v['Notes digestives']) + txt('Famille de polyphénols', v['Famille dominante']) + txt('Inhibition fer/zinc', v['Inhib. Fe/Zn']) + txt('Synergies', v['Synergies']) + txt('Contraintes', v['Antagonismes / Contraintes']) + txt('Repas recommandé', v['Repas recommandé']);
+  h += `<div style="display:flex;gap:8px;margin-top:12px">${f && foodList.includes(f) ? `<button class="wk-btn" style="flex:1" onclick="alToBol('${esc(id)}')">Ajouter au Bol (${esc(mealCfg(leuActiveMeal).label)}, ${fmt(f.unit ? num(f.unit.g) : f.p)} g)</button>` : ''}<button class="wk-btn" style="flex:1" onclick="alClose()">Fermer</button></div></div>`;
+  const ov = document.createElement('div'); ov.className = 'leu-search-overlay'; ov.id = 'alOverlay';
+  ov.onclick = e => { if (e.target === ov) alClose(); };
+  ov.innerHTML = h; document.body.appendChild(ov);
+}
+function alClose() { const el = document.getElementById('alOverlay'); if (el) el.remove(); }
+function alToBol(id) {
+  const f = foodsById[id]; if (!f) return;
+  (leuMeals[leuActiveMeal] = leuMeals[leuActiveMeal] || []).push({ id: f.id, grams: f.unit ? num(f.unit.g) : f.p });
+  saveLeuMeals(); alClose(); showToast(`${nm(f)} ajouté au Bol (${mealCfg(leuActiveMeal).label})`);
+}
+function alExport() {
+  const list = alFiltered(), all = [...new Set(list.flatMap(v => Object.keys(v)))].filter(k => k !== 'Tolérance perso' && k !== 'id');
+  const pref = ['Aliment', 'Catégorie', ...Object.values(AL_COLS).map(c => c[0]).filter(Boolean), 'FODMAP statut', 'FODMAP familles', 'FODMAP portion verte max (g)'];
+  const keys = [...pref.filter(k => all.includes(k)), ...all.filter(k => !pref.includes(k)), 'id'];
+  const cell = x => { if (x == null) return ''; if (Array.isArray(x)) x = x.join(', '); else if (typeof x === 'object') x = JSON.stringify(x); else if (typeof x === 'number') x = String(x).replace('.', ','); x = String(x); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+  const csv = '\ufeff' + [keys.join(';'), ...list.map(v => keys.map(k => cell(v[k])).join(';'))].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `base_nutritionnelle_v${(baseNutritionelle.meta || {}).version || ''}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  showToast(`${list.length} aliments exportés`);
 }
 
 function leuShowSearch() {

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "1.9.0",
+    "version": "1.9.1",
     "date": "2026-12-01",
     "eating_window": "8h00–18h30 (~10h30)",
     "target_kcal": 2900,
@@ -22,7 +22,7 @@
     "leucine_thresholds_per_day": null,
     "leucine_threshold_g": null,
     "notes": "Cible protéique révisée le 17/11/2026 : 1,4-1,6 g/kg/jour, soit 119-136 g à 85 kg ; point de visée 130 g (haut de fourchette, part végétale importante). Comptage en protéines brutes. Objectif de seuil de leucine par repas abandonné (champs leucine conservés à titre informatif, seuils à null). Cibles kcal, glucides et lipides inchangées, à revoir avec le planificateur. L'architecture des repas ci-dessous fournit encore ~180 g de protéines : voir pending_adjustments.",
-    "changelog": "v1.9.0 (2026-12-01) : vue Tolérance (réintroduction des FODMAP, multiplicateurs par famille) ; catalogue du marché : vert de poireau, pleurotes, frisée ou scarole, saisons revues, classe « grosse portion » (≥ 120 g) ; dîners de lundi, vendredi et dimanche : courge spaghetti 70 g + carottes (fructanes partagés avec le potimarron) ; jeudi midi : blettes au lieu de la courge spaghetti. Marché : 4 légumes sans limite au plus par semaine, en rotation. "
+    "changelog": "v1.9.1 (2026-12-02) : radis daikon au catalogue du marché (cuit en grosse portion, ou cru en remplacement de la mâche). v1.9.0 (2026-12-01) : vue Tolérance (réintroduction des FODMAP, multiplicateurs par famille) ; catalogue du marché : vert de poireau, pleurotes, frisée ou scarole, saisons revues, classe « grosse portion » (≥ 120 g) ; dîners de lundi, vendredi et dimanche : courge spaghetti 70 g + carottes (fructanes partagés avec le potimarron) ; jeudi midi : blettes au lieu de la courge spaghetti. Marché : 4 légumes sans limite au plus par semaine, en rotation. "
   },
   "changelog": [
     {
@@ -4222,6 +4222,32 @@
       "bot": "astéracées"
     },
     {
+      "id": "daikon",
+      "label": "Radis daikon",
+      "cooked": "radis_daikon_cuit",
+      "raw": "radis_daikon_cru",
+      "use": [
+        "cuit"
+      ],
+      "buy": {
+        "mode": "pièce",
+        "unit_g": 800,
+        "unit_s": "daikon",
+        "unit_p": "daikons"
+      },
+      "yield": 0.9,
+      "cook_ratio": 0.95,
+      "months": [
+        1,
+        2,
+        3,
+        10,
+        11,
+        12
+      ],
+      "bot": "brassicacées"
+    },
+    {
       "id": "radis_noir",
       "label": "Radis noir",
       "cooked": null,
@@ -4393,6 +4419,7 @@
       "mache": [
         "cresson",
         "frisee_scarole",
+        "daikon",
         "radis_noir"
       ]
     },
