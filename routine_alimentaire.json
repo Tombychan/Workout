@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "1.10.0",
+    "version": "1.11.0",
     "date": "2026-12-01",
     "eating_window": "8h00–18h30 (~10h30)",
     "target_kcal": 2900,
@@ -22,7 +22,7 @@
     "leucine_thresholds_per_day": null,
     "leucine_threshold_g": null,
     "notes": "Cible protéique révisée le 17/11/2026 : 1,4-1,6 g/kg/jour, soit 119-136 g à 85 kg ; point de visée 130 g (haut de fourchette, part végétale importante). Comptage en protéines brutes. Objectif de seuil de leucine par repas abandonné (champs leucine conservés à titre informatif, seuils à null). Cibles kcal, glucides et lipides inchangées, à revoir avec le planificateur. L'architecture des repas ci-dessous fournit encore ~180 g de protéines : voir pending_adjustments.",
-    "changelog": "v1.10.0 (2026-12-02) : catalogue du marché : courges (musquée, potiron, kabocha, patidou, poivrée, pâtisson), choux (Milan, pointu, chinois, pak choï, chou-rave), fenouil, radis Blue Meat et Green Meat, poire de terre ; kale et chou rouge proposés cuits. v1.9.1 (2026-12-02) : radis daikon au catalogue du marché (cuit en grosse portion, ou cru en remplacement de la mâche). v1.9.0 (2026-12-01) : vue Tolérance (réintroduction des FODMAP, multiplicateurs par famille) ; catalogue du marché : vert de poireau, pleurotes, frisée ou scarole, saisons revues, classe « grosse portion » (≥ 120 g) ; dîners de lundi, vendredi et dimanche : courge spaghetti 70 g + carottes (fructanes partagés avec le potimarron) ; jeudi midi : blettes au lieu de la courge spaghetti. Marché : 4 légumes sans limite au plus par semaine, en rotation. "
+    "changelog": "v1.11.0 (2026-12-03) : créneau « Jus » (jus du matin au réveil, sorti du R1 et des modèles R1 ; nouveau modèle « Nov. — Jus du matin d'hiver ») ; citron du R2 retiré quand le jus du midi en contient ; modèle de passage dans le jus (juice_model) et seuils du verdict des jus ; quantités des jus du plan recalculées (jus_legumes_matin_hiver 133 ml, jus_legumes_midi_hiver 133 ml, jus_legumes_matin 320 ml, jus_legumes_midi 143 ml ; 18 occurrences). v1.10.0 (2026-12-02) : catalogue du marché : courges (musquée, potiron, kabocha, patidou, poivrée, pâtisson), choux (Milan, pointu, chinois, pak choï, chou-rave), fenouil, radis Blue Meat et Green Meat, poire de terre ; kale et chou rouge proposés cuits. v1.9.1 (2026-12-02) : radis daikon au catalogue du marché (cuit en grosse portion, ou cru en remplacement de la mâche). v1.9.0 (2026-12-01) : vue Tolérance (réintroduction des FODMAP, multiplicateurs par famille) ; catalogue du marché : vert de poireau, pleurotes, frisée ou scarole, saisons revues, classe « grosse portion » (≥ 120 g) ; dîners de lundi, vendredi et dimanche : courge spaghetti 70 g + carottes (fructanes partagés avec le potimarron) ; jeudi midi : blettes au lieu de la courge spaghetti. Marché : 4 légumes sans limite au plus par semaine, en rotation. "
   },
   "changelog": [
     {
@@ -921,7 +921,8 @@
       "Plancher de leucine abandonné le 17/11/2026 (leucine_min_g = null) ; remplacé par la cible protéique journalière (daily.protein_g).",
       "Jauge de fermentation (base v2.5.0) : pour chaque famille FODMAP, somme des portions / « FODMAP portion verte max (g) » des aliments du repas. < 1 vert, 1-2 orange, ≥ 2 rouge (provisoire). Aliments « élevé » : alerte directe. Effet différé de 3 à 8 h.",
       "Le soir : appliquer en plus le champ « Soir » de la base (ok / limiter / éviter) et la règle dîner-coucher.",
-      "v1.2 (18/11/2026) : R1 placé après la séance à jeun et devenu le plus gros repas (vidange la plus rapide le matin, jaunes d'œuf le matin) : couloirs du R1 élargis (kcal ≤ 950, lipides ≤ 28 g, remplissage ≤ 650 g). Nouveau créneau « Inter » (Flavochino de 12 h). Plancher de la collation abaissé à 250 kcal (cible protéique plus basse, collation plus légère)."
+      "v1.2 (18/11/2026) : R1 placé après la séance à jeun et devenu le plus gros repas (vidange la plus rapide le matin, jaunes d'œuf le matin) : couloirs du R1 élargis (kcal ≤ 950, lipides ≤ 28 g, remplissage ≤ 650 g). Nouveau créneau « Inter » (Flavochino de 12 h). Plancher de la collation abaissé à 250 kcal (cible protéique plus basse, collation plus légère).",
+      "Jus du matin (01/12 → 03/12/2026) : créneau à part, bu au réveil ; remplissage = volume × 0,5 (vert ≤ 350 ml, rouge au-delà de 500 ml)."
     ],
     "daily": {
       "protein_g": {
@@ -1028,6 +1029,23 @@
           "red": 450
         },
         "leucine_min_g": null
+      },
+      "jus": {
+        "label": "Jus",
+        "time": "7h30",
+        "kcal": {
+          "max": 150,
+          "red": 250
+        },
+        "fat_g": {
+          "max": 5,
+          "red": 10
+        },
+        "mass_g": {
+          "max": 175,
+          "red": 250
+        },
+        "leucine_min_g": null
       }
     }
   },
@@ -1118,14 +1136,22 @@
   },
   "meal_templates": [
     {
+      "id": "tpl_nov_jus",
+      "meal": "jus",
+      "name": "Nov. — Jus du matin d'hiver",
+      "items": [
+        {
+          "id": "jus_legumes_matin_hiver",
+          "g": 133
+        }
+      ],
+      "notes": "Au réveil, à jeun. Recette modifiable dans le panneau Jus du Bol."
+    },
+    {
       "id": "tpl_nov_r1_vivo",
       "meal": "r1",
       "name": "Nov. — R1 : bol Vivo Life (flocons, Flavochino, myrtilles) + 2 œufs",
       "items": [
-        {
-          "id": "jus_legumes_matin_hiver",
-          "g": 180
-        },
         {
           "id": "vivo_life_perform",
           "g": 20
@@ -1165,10 +1191,6 @@
       "meal": "r1",
       "name": "Nov. — R1 : jus d'hiver, bol fermenté, 2 œufs, pommes de terre",
       "items": [
-        {
-          "id": "jus_legumes_matin_hiver",
-          "g": 180
-        },
         {
           "id": "flocons_fermentes_poids_sec",
           "g": 50
@@ -1258,7 +1280,7 @@
         },
         {
           "id": "jus_legumes_midi",
-          "g": 200
+          "g": 143
         },
         {
           "id": "omega3_epax_nutripure",
@@ -1576,7 +1598,7 @@
         },
         {
           "id": "jus_legumes_midi",
-          "g": 200
+          "g": 143
         },
         {
           "id": "omega3_epax_nutripure",
@@ -1751,7 +1773,7 @@
         },
         {
           "id": "jus_legumes_midi",
-          "g": 200
+          "g": 143
         },
         {
           "id": "omega3_epax_nutripure",
@@ -1893,6 +1915,7 @@
     "date": "2026-11-18",
     "status": "Provisoire — règles pratiques, à recalibrer avec le journal (3-4 semaines).",
     "slot_default_times": {
+      "jus": "07:30",
       "r1": "10:15",
       "inter": "12:00",
       "r2": "13:30",
@@ -2095,6 +2118,7 @@
           "wake": "07:15",
           "bed": "22:30",
           "times": {
+            "jus": "07:30",
             "r1": "09:30",
             "inter": "12:00",
             "r2": "13:00",
@@ -2102,11 +2126,13 @@
             "diner": "19:00"
           },
           "meals": {
-            "r1": [
+            "jus": [
               {
                 "id": "jus_legumes_matin_hiver",
-                "g": 160
-              },
+                "g": 133
+              }
+            ],
+            "r1": [
               {
                 "id": "vivo_life_perform",
                 "g": 25
@@ -2188,10 +2214,6 @@
                 "g": 12
               },
               {
-                "id": "citron_jus_30ml",
-                "g": 15
-              },
-              {
                 "id": "concentre_tomate_double",
                 "g": 15
               },
@@ -2201,7 +2223,7 @@
               },
               {
                 "id": "jus_legumes_midi_hiver",
-                "g": 180
+                "g": 133
               },
               {
                 "id": "omega3_epax_nutripure",
@@ -2277,6 +2299,7 @@
           "wake": "07:15",
           "bed": "22:30",
           "times": {
+            "jus": "07:30",
             "r1": "09:30",
             "inter": "12:00",
             "r2": "13:00",
@@ -2284,11 +2307,13 @@
             "diner": "19:00"
           },
           "meals": {
-            "r1": [
+            "jus": [
               {
                 "id": "jus_legumes_matin_hiver",
-                "g": 160
-              },
+                "g": 133
+              }
+            ],
+            "r1": [
               {
                 "id": "vivo_life_perform",
                 "g": 25
@@ -2362,16 +2387,12 @@
                 "g": 10
               },
               {
-                "id": "citron_jus_30ml",
-                "g": 15
-              },
-              {
                 "id": "persil_frais",
                 "g": 10
               },
               {
                 "id": "jus_legumes_midi_hiver",
-                "g": 180
+                "g": 133
               },
               {
                 "id": "omega3_epax_nutripure",
@@ -2447,6 +2468,7 @@
           "wake": "07:15",
           "bed": "22:30",
           "times": {
+            "jus": "07:30",
             "r1": "09:30",
             "inter": "12:00",
             "r2": "13:00",
@@ -2454,11 +2476,13 @@
             "diner": "19:00"
           },
           "meals": {
-            "r1": [
+            "jus": [
               {
                 "id": "jus_legumes_matin_hiver",
-                "g": 160
-              },
+                "g": 133
+              }
+            ],
+            "r1": [
               {
                 "id": "vivo_life_perform",
                 "g": 25
@@ -2532,16 +2556,12 @@
                 "g": 6
               },
               {
-                "id": "citron_jus_30ml",
-                "g": 15
-              },
-              {
                 "id": "persil_frais",
                 "g": 10
               },
               {
                 "id": "jus_legumes_midi_hiver",
-                "g": 180
+                "g": 133
               },
               {
                 "id": "omega3_epax_nutripure",
@@ -2617,6 +2637,7 @@
           "wake": "07:15",
           "bed": "22:30",
           "times": {
+            "jus": "07:30",
             "r1": "09:30",
             "inter": "12:00",
             "r2": "13:00",
@@ -2624,11 +2645,13 @@
             "diner": "19:00"
           },
           "meals": {
-            "r1": [
+            "jus": [
               {
                 "id": "jus_legumes_matin_hiver",
-                "g": 160
-              },
+                "g": 133
+              }
+            ],
+            "r1": [
               {
                 "id": "vivo_life_perform",
                 "g": 25
@@ -2706,10 +2729,6 @@
                 "g": 16
               },
               {
-                "id": "citron_jus_30ml",
-                "g": 15
-              },
-              {
                 "id": "persil_frais",
                 "g": 10
               },
@@ -2719,7 +2738,7 @@
               },
               {
                 "id": "jus_legumes_midi_hiver",
-                "g": 180
+                "g": 133
               },
               {
                 "id": "omega3_epax_nutripure",
@@ -2791,6 +2810,7 @@
           "wake": "07:15",
           "bed": "22:30",
           "times": {
+            "jus": "07:30",
             "r1": "09:30",
             "inter": "12:00",
             "r2": "13:00",
@@ -2798,11 +2818,13 @@
             "diner": "19:00"
           },
           "meals": {
-            "r1": [
+            "jus": [
               {
                 "id": "jus_legumes_matin_hiver",
-                "g": 160
-              },
+                "g": 133
+              }
+            ],
+            "r1": [
               {
                 "id": "vivo_life_perform",
                 "g": 25
@@ -2876,16 +2898,12 @@
                 "g": 10
               },
               {
-                "id": "citron_jus_30ml",
-                "g": 15
-              },
-              {
                 "id": "persil_frais",
                 "g": 10
               },
               {
                 "id": "jus_legumes_midi_hiver",
-                "g": 180
+                "g": 133
               },
               {
                 "id": "omega3_epax_nutripure",
@@ -2961,17 +2979,20 @@
           "wake": "08:30",
           "bed": "23:00",
           "times": {
+            "jus": "08:30",
             "r1": "10:30",
             "inter": "13:00",
             "collation": "15:30",
             "diner": "19:30"
           },
           "meals": {
-            "r1": [
+            "jus": [
               {
                 "id": "jus_legumes_matin_hiver",
-                "g": 160
-              },
+                "g": 133
+              }
+            ],
+            "r1": [
               {
                 "id": "vivo_life_perform",
                 "g": 30
@@ -3048,6 +3069,7 @@
           "wake": "08:30",
           "bed": "22:30",
           "times": {
+            "jus": "08:00",
             "r1": "09:45",
             "inter": "12:15",
             "r2": "13:30",
@@ -3055,11 +3077,13 @@
             "diner": "19:00"
           },
           "meals": {
-            "r1": [
+            "jus": [
               {
                 "id": "jus_legumes_matin_hiver",
-                "g": 160
-              },
+                "g": 133
+              }
+            ],
+            "r1": [
               {
                 "id": "vivo_life_perform",
                 "g": 25
@@ -3133,10 +3157,6 @@
                 "g": 8
               },
               {
-                "id": "citron_jus_30ml",
-                "g": 15
-              },
-              {
                 "id": "persil_frais",
                 "g": 10
               },
@@ -3146,7 +3166,7 @@
               },
               {
                 "id": "jus_legumes_midi_hiver",
-                "g": 180
+                "g": 133
               },
               {
                 "id": "omega3_epax_nutripure",
@@ -3583,7 +3603,9 @@
         "Déjeuner = fenêtre du fer : citron + persil + jus du midi, sans cacao.",
         "Dîner : le plus léger (≈ 450 kcal, ≤ 20 g de lipides), au moins 3 h 30 avant le coucher. Si vous dînez plus tard : variante « Dîner tardif ».",
         "Week-end plus souple : lever vers 8h30, brunch samedi, repas libre samedi soir, dimanche = jour de cuisine en lots.",
-        "Iode : sardines 2 fois par semaine + œufs + skyr couvrent mieux qu'avant, mais restent probablement sous les 150 µg/jour : à revoir avec le bilan (TSH)."
+        "Iode : sardines 2 fois par semaine + œufs + skyr couvrent mieux qu'avant, mais restent probablement sous les 150 µg/jour : à revoir avec le bilan (TSH).",
+        "Jus du matin dans son propre créneau (au réveil) : ses FODMAP ne s'additionnent plus à ceux du bol de 9 h 30.",
+        "Citron : le ½ citron du jus du midi joue le rôle du filet de citron sur le tempeh (vitamine C pour le fer) ; le citron du repas est retiré quand le jus en contient."
       ]
     }
   ],
@@ -4772,10 +4794,10 @@
     }
   ],
   "market_config": {
-    "note": "Poids d'une pièce, rendement (part comestible) et rapport cuit/cru : estimations de Claude (24/11/2026), à corriger à l'usage. Seuils FODMAP revus le 01/12/2026 (base 2.8.0).",
+    "note": "Poids d'une pièce, rendement (part comestible) et rapport cuit/cru : estimations de Claude (24/11/2026), à corriger à l'usage. Seuils FODMAP revus le 01/12/2026 (base 2.8.0). Recettes des jus : base_nutritionnelle.json (« Recette jus »).",
     "juices": {
       "jus_legumes_matin_hiver": {
-        "per_g": 160,
+        "per_g": 133,
         "ingr": {
           "carotte": 100,
           "mache": 50,
@@ -4785,7 +4807,7 @@
         }
       },
       "jus_legumes_midi_hiver": {
-        "per_g": 180,
+        "per_g": 133,
         "ingr": {
           "carotte": 100,
           "mache": 50,
@@ -4892,19 +4914,62 @@
         "fams": [
           "GOS"
         ],
-        "food": "betterave_crue_crudite",
+        "food": "betterave_crue",
         "ref_g": 20,
-        "slot": "r1",
+        "slot": "jus",
         "doses": [
           50,
           100,
           150
         ],
-        "extra_from": 20,
-        "how": "Betterave dans le jus du matin : quantité totale du jour (le jus en contient déjà 20 g).",
+        "how": "Betterave dans le jus du matin : quantité totale de betterave crue dans le jus (la recette habituelle en contient 20 g).",
         "decides": "la quantité de betterave dans le jus",
-        "where": "jus du matin"
+        "where": "jus du matin",
+        "juice": true,
+        "juice_base": "jus_legumes_matin_hiver"
       }
     ]
+  },
+  "juice_model": {
+    "note": "Passage des nutriments dans le jus (extracteur lent). Part soluble S = min(0,95 ; rendement × étalonnage × 1,15) : sucres, FODMAP, nitrates, potassium, magnésium, sodium. Les autres nutriments : S × facteur relatif (rel) ou facteur absolu (abs). Ordres de grandeur estimés par Claude à partir de la littérature sur les jus (marcs riches en fibres, caroténoïdes et vitamine K).",
+    "soluble_factor": 1.15,
+    "soluble_max": 0.95,
+    "rel": {
+      "carb": 1,
+      "fodmap": 1,
+      "nitrates": 1,
+      "k": 1,
+      "mg": 1,
+      "na": 1,
+      "vitc": 0.85,
+      "fe": 0.5,
+      "zn": 0.5,
+      "prot": 0.4,
+      "fat": 0.2,
+      "k1": 0.35,
+      "poly": 0.6,
+      "oxalates": 0.8,
+      "osm": 0.7
+    },
+    "abs": {
+      "fib": 0.08
+    },
+    "vitc_loss_per_h": 0.03,
+    "verdict": {
+      "volume_ml_warn": 300,
+      "cg_warn": 11,
+      "cg_over": 20,
+      "oxalate_mg_info": 30,
+      "oxalate_mg_warn": 100,
+      "ginger_g_info": 15,
+      "acid_share_info": 0.03,
+      "acid_share_warn": 0.1,
+      "acid_ph": 4.6,
+      "nitrate_mg_effect": [
+        300,
+        500
+      ],
+      "evening_from_h": 17
+    }
   }
 }

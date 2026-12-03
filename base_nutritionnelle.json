@@ -1,11 +1,11 @@
 {
   "meta": {
-    "version": "2.10.0",
-    "date": "2026-12-02",
+    "version": "2.11.0",
+    "date": "2026-12-03",
     "total_items": 217,
     "sources": "USDA FoodData Central, CIQUAL (ANSES), données fabricant, conversations projet ; Guide FODMAP Diet vs Disease v1.8 (2024) ; tables IG internationales (Atkinson et al.) ; application Monash (listes 2024-2026, via sources secondaires)",
     "notes": "Valeurs pour 100g sauf indication. Base de référence pour routine_alimentaire.json et app nutrition.",
-    "changelog": "v2.10.0 (2026-12-02) : choux (kale cuit, chou de Milan, chou pointu, chou chinois cru et cuit, pak choï, chou rouge cuit, chou-rave cuit), courges (musquée, potiron et grosses courges, kabocha, patidou/delicata, poivrée, pâtisson), céleri branche cuit, radis Blue Meat et Green Meat, poire de terre ; seuils FODMAP revus (fenouil 140 g, patate douce 140 g, chou blanc/vert 95 g, chou rouge 145 g, chou-rave sans limite, kale 215 g, butternut 70 g, céleri 10 g) ; « chou vert / kale » et « pak choi / chou chinois » scindés (217 aliments). v2.9.0 (2026-12-02) : ajout des noix de macadamia et du radis daikon cru et cuit (199 aliments). v2.8.0 (2026-12-01) : seuils FODMAP revus d'après l'application Monash (2024-2026) — potimarron 150 g, courge spaghetti limitée à 150 g, endive, épinards en branches et frisée sans limite ; saisons de la blette, des épinards et du cresson élargies ; ajout du vert de poireau et des pleurotes (196 aliments). v2.7.1 (2026-11-24) : flocons de sarrasin (194 aliments). v2.7.0 (2026-11-24) : skyrs réactivés ; jus du matin d'hiver v2 (moins de carotte) ; jus du midi d'hiver sans épinards ; pain maison aux flocons fermentés et pain au sarrasin au levain (193 aliments). v2.6.4 (2026-11-19) : ajout de la protéine Vivo Life Perform (190 aliments). v2.6.3 (2026-11-19) : ajout du jus du matin d'hiver pauvre en FODMAP (189 aliments). v2.6.2 (2026-11-18) : ajout du xylitol (188 aliments) ; nouvelle famille FODMAP « xylitol ». v2.6.1 (2026-11-18) : « Créneaux » harmonisés avec les identifiants de l'app (minuscules, « inter ») ; pain au levain autorisé au R1. v2.6.0 (2026-11-18) : ajout de « Vit C (mg/100g) », « Viande » et « Plantes » pour les voyants longévité de l'app nutrition (absorption du fer, viande rouge, diversité végétale). v2.5.0 (2026-11-17) : chantier reflux. Supprimés : « Vidange gastr. (min) » (la vidange se calcule au niveau du repas, voir routine_alimentaire.json → gastric_emptying_model), « Fermentesc. » (remplacé par les champs FODMAP), « Leucine /portion (g) » et « Seuil 2,5g ? » (objectif de seuil de leucine abandonné). Ajoutés : FODMAP (statut, familles, portion verte max, source, note), IG et CG, pH approximatif, texture, créneaux, règle « soir », portions min/max/pas, fréquence max/semaine, saison, tolérance personnelle (vide). Déclencheurs audités (poivre noir : piquant). Masse ingérée (coef) étendue aux aliments qui gonflent (psyllium, lin, flocons secs, germe de blé). Nouveaux aliments : magnésium citrate, taurine, glycine, choucroute, concentré de tomate double. Magnésium bisglycinate marqué inactif. v2.4.0 (2026-10-21) : champs pour l’onglet Bol de l’app nutrition — État (solide/semi-liquide/liquide), Unité (pas de saisie), Repères visuels, Digest. prot. (coef, leucine corrigée), Méthylxanthines (mg/100g), Déclencheurs (acide, menthe, allium), Masse ingérée (coef). Leucine estimée par catégorie quand elle manquait (119 aliments, champ « Leucine estimée »). Ajouts : betterave cuite, jus de légumes matin et midi, eau, flocons fermentés (pesés secs), blanc de poulet cuit. Greenwhey aligné sur l’étiquette. v2.3.0 (2026-04-13) : Ajout œuf entier bio calibre M (60-63g avec coquille, ~54g comestible). Mêmes valeurs /100g que XL, portion ajustée. v2.2.0 (2026-04-12) : Ajout steak haché de bœuf 15% MG (USDA/CIQUAL).",
+    "changelog": "v2.11.0 (2026-12-03) : champs « jus » sur 42 ingrédients (rendement, nitrates, oxalates, IG en jus) ; recettes des 4 jus (« Recette jus ») : leurs valeurs et leurs FODMAP sont calculés dans l'app à partir des ingrédients. v2.10.0 (2026-12-02) : choux (kale cuit, chou de Milan, chou pointu, chou chinois cru et cuit, pak choï, chou rouge cuit, chou-rave cuit), courges (musquée, potiron et grosses courges, kabocha, patidou/delicata, poivrée, pâtisson), céleri branche cuit, radis Blue Meat et Green Meat, poire de terre ; seuils FODMAP revus (fenouil 140 g, patate douce 140 g, chou blanc/vert 95 g, chou rouge 145 g, chou-rave sans limite, kale 215 g, butternut 70 g, céleri 10 g) ; « chou vert / kale » et « pak choi / chou chinois » scindés (217 aliments). v2.9.0 (2026-12-02) : ajout des noix de macadamia et du radis daikon cru et cuit (199 aliments). v2.8.0 (2026-12-01) : seuils FODMAP revus d'après l'application Monash (2024-2026) — potimarron 150 g, courge spaghetti limitée à 150 g, endive, épinards en branches et frisée sans limite ; saisons de la blette, des épinards et du cresson élargies ; ajout du vert de poireau et des pleurotes (196 aliments). v2.7.1 (2026-11-24) : flocons de sarrasin (194 aliments). v2.7.0 (2026-11-24) : skyrs réactivés ; jus du matin d'hiver v2 (moins de carotte) ; jus du midi d'hiver sans épinards ; pain maison aux flocons fermentés et pain au sarrasin au levain (193 aliments). v2.6.4 (2026-11-19) : ajout de la protéine Vivo Life Perform (190 aliments). v2.6.3 (2026-11-19) : ajout du jus du matin d'hiver pauvre en FODMAP (189 aliments). v2.6.2 (2026-11-18) : ajout du xylitol (188 aliments) ; nouvelle famille FODMAP « xylitol ». v2.6.1 (2026-11-18) : « Créneaux » harmonisés avec les identifiants de l'app (minuscules, « inter ») ; pain au levain autorisé au R1. v2.6.0 (2026-11-18) : ajout de « Vit C (mg/100g) », « Viande » et « Plantes » pour les voyants longévité de l'app nutrition (absorption du fer, viande rouge, diversité végétale). v2.5.0 (2026-11-17) : chantier reflux. Supprimés : « Vidange gastr. (min) » (la vidange se calcule au niveau du repas, voir routine_alimentaire.json → gastric_emptying_model), « Fermentesc. » (remplacé par les champs FODMAP), « Leucine /portion (g) » et « Seuil 2,5g ? » (objectif de seuil de leucine abandonné). Ajoutés : FODMAP (statut, familles, portion verte max, source, note), IG et CG, pH approximatif, texture, créneaux, règle « soir », portions min/max/pas, fréquence max/semaine, saison, tolérance personnelle (vide). Déclencheurs audités (poivre noir : piquant). Masse ingérée (coef) étendue aux aliments qui gonflent (psyllium, lin, flocons secs, germe de blé). Nouveaux aliments : magnésium citrate, taurine, glycine, choucroute, concentré de tomate double. Magnésium bisglycinate marqué inactif. v2.4.0 (2026-10-21) : champs pour l’onglet Bol de l’app nutrition — État (solide/semi-liquide/liquide), Unité (pas de saisie), Repères visuels, Digest. prot. (coef, leucine corrigée), Méthylxanthines (mg/100g), Déclencheurs (acide, menthe, allium), Masse ingérée (coef). Leucine estimée par catégorie quand elle manquait (119 aliments, champ « Leucine estimée »). Ajouts : betterave cuite, jus de légumes matin et midi, eau, flocons fermentés (pesés secs), blanc de poulet cuit. Greenwhey aligné sur l’étiquette. v2.3.0 (2026-04-13) : Ajout œuf entier bio calibre M (60-63g avec coquille, ~54g comestible). Mêmes valeurs /100g que XL, portion ajustée. v2.2.0 (2026-04-12) : Ajout steak haché de bœuf 15% MG (USDA/CIQUAL).",
     "item_count": 194,
     "field_definitions": {
       "FODMAP statut": "aucun | limité | élevé | selon tolérance | variable | faible | inconnu.",
@@ -2959,7 +2959,13 @@
       "Viande": null,
       "Plantes": [
         "pomme"
-      ]
+      ],
+      "Jus : rendement (%)": 70,
+      "Nitrates (mg/100g)": 1,
+      "Oxalates (mg/100g)": 3,
+      "Oxalates (classe)": "faible",
+      "IG en jus": 41,
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "kiwi_vert": {
       "id": "kiwi_vert",
@@ -3053,7 +3059,12 @@
       "Viande": null,
       "Plantes": [
         "kiwi"
-      ]
+      ],
+      "Jus : rendement (%)": 65,
+      "Nitrates (mg/100g)": 1,
+      "Oxalates (mg/100g)": 15,
+      "Oxalates (classe)": "modéré",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "framboises": {
       "id": "framboises",
@@ -3307,7 +3318,13 @@
       "Viande": null,
       "Plantes": [
         "orange"
-      ]
+      ],
+      "Jus : rendement (%)": 60,
+      "Nitrates (mg/100g)": 1,
+      "Oxalates (mg/100g)": 4,
+      "Oxalates (classe)": "faible",
+      "IG en jus": 50,
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "grenade_arilles": {
       "id": "grenade_arilles",
@@ -3476,7 +3493,12 @@
       "Viande": null,
       "Plantes": [
         "citron"
-      ]
+      ],
+      "Jus : rendement (%)": 100,
+      "Nitrates (mg/100g)": 1,
+      "Oxalates (mg/100g)": 1,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "soja_jaune_sec_base_tempeh": {
       "id": "soja_jaune_sec_base_tempeh",
@@ -4458,7 +4480,12 @@
       "Viande": null,
       "Plantes": [
         "poire"
-      ]
+      ],
+      "Jus : rendement (%)": 65,
+      "Nitrates (mg/100g)": 1,
+      "Oxalates (mg/100g)": 2,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "figue_fraiche": {
       "id": "figue_fraiche",
@@ -5120,7 +5147,13 @@
       "Viande": null,
       "Plantes": [
         "ananas"
-      ]
+      ],
+      "Jus : rendement (%)": 60,
+      "Nitrates (mg/100g)": 1,
+      "Oxalates (mg/100g)": 5,
+      "Oxalates (classe)": "faible",
+      "IG en jus": 46,
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "pamplemousse_pomelo": {
       "id": "pamplemousse_pomelo",
@@ -5208,7 +5241,13 @@
       "Viande": null,
       "Plantes": [
         "pamplemousse"
-      ]
+      ],
+      "Jus : rendement (%)": 60,
+      "Nitrates (mg/100g)": 1,
+      "Oxalates (mg/100g)": 2,
+      "Oxalates (classe)": "faible",
+      "IG en jus": 48,
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "coing_cuit": {
       "id": "coing_cuit",
@@ -6576,7 +6615,12 @@
       "Viande": null,
       "Plantes": [
         "laitue"
-      ]
+      ],
+      "Jus : rendement (%)": 70,
+      "Nitrates (mg/100g)": 120,
+      "Oxalates (mg/100g)": 2,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "mache": {
       "id": "mache",
@@ -6660,7 +6704,12 @@
       "Viande": null,
       "Plantes": [
         "mâche"
-      ]
+      ],
+      "Jus : rendement (%)": 55,
+      "Nitrates (mg/100g)": 250,
+      "Oxalates (mg/100g)": 10,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "roquette": {
       "id": "roquette",
@@ -6745,7 +6794,12 @@
       "Viande": null,
       "Plantes": [
         "roquette"
-      ]
+      ],
+      "Jus : rendement (%)": 45,
+      "Nitrates (mg/100g)": 470,
+      "Oxalates (mg/100g)": 7,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "tomate_crue": {
       "id": "tomate_crue",
@@ -6831,7 +6885,13 @@
       "Viande": null,
       "Plantes": [
         "tomate"
-      ]
+      ],
+      "Jus : rendement (%)": 80,
+      "Nitrates (mg/100g)": 2,
+      "Oxalates (mg/100g)": 5,
+      "Oxalates (classe)": "faible",
+      "IG en jus": 38,
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "radis_rouge": {
       "id": "radis_rouge",
@@ -6916,7 +6976,12 @@
       "Viande": null,
       "Plantes": [
         "radis"
-      ]
+      ],
+      "Jus : rendement (%)": 70,
+      "Nitrates (mg/100g)": 90,
+      "Oxalates (mg/100g)": 10,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "radis_noir": {
       "id": "radis_noir",
@@ -7000,7 +7065,12 @@
       "Viande": null,
       "Plantes": [
         "radis"
-      ]
+      ],
+      "Jus : rendement (%)": 70,
+      "Nitrates (mg/100g)": 90,
+      "Oxalates (mg/100g)": 10,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "chourave_cru": {
       "id": "chourave_cru",
@@ -7084,7 +7154,12 @@
       "Viande": null,
       "Plantes": [
         "chou-rave"
-      ]
+      ],
+      "Jus : rendement (%)": 60,
+      "Nitrates (mg/100g)": 90,
+      "Oxalates (mg/100g)": 2,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "poivron_rouge_cru": {
       "id": "poivron_rouge_cru",
@@ -7168,7 +7243,12 @@
       "Viande": null,
       "Plantes": [
         "poivron"
-      ]
+      ],
+      "Jus : rendement (%)": 60,
+      "Nitrates (mg/100g)": 8,
+      "Oxalates (mg/100g)": 5,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "kale_cru": {
       "id": "kale_cru",
@@ -7254,7 +7334,12 @@
       "Viande": null,
       "Plantes": [
         "kale"
-      ]
+      ],
+      "Jus : rendement (%)": 48,
+      "Nitrates (mg/100g)": 60,
+      "Oxalates (mg/100g)": 10,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "brocoli_cru": {
       "id": "brocoli_cru",
@@ -7340,7 +7425,12 @@
       "Viande": null,
       "Plantes": [
         "brocoli"
-      ]
+      ],
+      "Jus : rendement (%)": 45,
+      "Nitrates (mg/100g)": 30,
+      "Oxalates (mg/100g)": 16,
+      "Oxalates (classe)": "modéré",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "betterave_crue": {
       "id": "betterave_crue",
@@ -7375,7 +7465,7 @@
       "€/g leucine": "—",
       "Repas recommandé": "R1 (jus matin)",
       "Synergies": "Nitrates → NO (vasodilatation, performance). Pic 2-3h post-ingestion.",
-      "Antagonismes / Contraintes": "Jus = élimine oxalates des fibres. Synergie avec Flavochino.",
+      "Antagonismes / Contraintes": "En jus, les oxalates solubles passent dans le verre ; seules les fibres restent dans la pulpe. Synergie avec Flavochino.",
       "BCAA tot. (mg/100g)": "—",
       "Ile (mg/100g)": "—",
       "Val (mg/100g)": "—",
@@ -7420,7 +7510,14 @@
       "Viande": null,
       "Plantes": [
         "betterave"
-      ]
+      ],
+      "Jus : rendement (%)": 68,
+      "Nitrates (mg/100g)": 130,
+      "Oxalates (mg/100g)": 50,
+      "Oxalates (classe)": "élevé",
+      "IG en jus": 64,
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré.",
+      "Oxalates (note)": "Très variable selon les études (≈ 45 à plus de 600 mg/100 g ; la valeur retenue est celle de Savage)."
     },
     "chou_rouge_cru": {
       "id": "chou_rouge_cru",
@@ -7507,7 +7604,12 @@
       "Viande": null,
       "Plantes": [
         "chou rouge"
-      ]
+      ],
+      "Jus : rendement (%)": 62,
+      "Nitrates (mg/100g)": 30,
+      "Oxalates (mg/100g)": 5,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "celeri_branche": {
       "id": "celeri_branche",
@@ -7592,7 +7694,12 @@
       "Viande": null,
       "Plantes": [
         "céleri"
-      ]
+      ],
+      "Jus : rendement (%)": 80,
+      "Nitrates (mg/100g)": 110,
+      "Oxalates (mg/100g)": 20,
+      "Oxalates (classe)": "modéré",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "concombre": {
       "id": "concombre",
@@ -7677,7 +7784,12 @@
       "Viande": null,
       "Plantes": [
         "concombre"
-      ]
+      ],
+      "Jus : rendement (%)": 88,
+      "Nitrates (mg/100g)": 15,
+      "Oxalates (mg/100g)": 5,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "gingembre_frais": {
       "id": "gingembre_frais",
@@ -7753,7 +7865,12 @@
       "Viande": null,
       "Plantes": [
         "gingembre"
-      ]
+      ],
+      "Jus : rendement (%)": 55,
+      "Nitrates (mg/100g)": 5,
+      "Oxalates (mg/100g)": 30,
+      "Oxalates (classe)": "modéré",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "carotte_crue": {
       "id": "carotte_crue",
@@ -7830,7 +7947,13 @@
       "Viande": null,
       "Plantes": [
         "carotte"
-      ]
+      ],
+      "Jus : rendement (%)": 62,
+      "Nitrates (mg/100g)": 20,
+      "Oxalates (mg/100g)": 35,
+      "Oxalates (classe)": "modéré",
+      "IG en jus": 43,
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "epinards_crus": {
       "id": "epinards_crus",
@@ -7916,7 +8039,12 @@
       "Viande": null,
       "Plantes": [
         "épinard"
-      ]
+      ],
+      "Jus : rendement (%)": 52,
+      "Nitrates (mg/100g)": 140,
+      "Oxalates (mg/100g)": 750,
+      "Oxalates (classe)": "très élevé",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "persil_frais": {
       "id": "persil_frais",
@@ -7992,7 +8120,13 @@
       "Viande": null,
       "Plantes": [
         "persil"
-      ]
+      ],
+      "Jus : rendement (%)": 35,
+      "Nitrates (mg/100g)": 100,
+      "Oxalates (mg/100g)": 300,
+      "Oxalates (classe)": "très élevé",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré.",
+      "Oxalates (note)": "Sources très divergentes (de ≈ 100 à 1 700 mg/100 g) : classé élevé à très élevé."
     },
     "brocoli_cuit_vapeur": {
       "id": "brocoli_cuit_vapeur",
@@ -11301,7 +11435,12 @@
       "Viande": null,
       "Plantes": [
         "menthe"
-      ]
+      ],
+      "Jus : rendement (%)": 30,
+      "Nitrates (mg/100g)": 50,
+      "Oxalates (mg/100g)": 30,
+      "Oxalates (classe)": "modéré",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "curcuma_frais": {
       "id": "curcuma_frais",
@@ -11378,7 +11517,12 @@
       "Viande": null,
       "Plantes": [
         "curcuma"
-      ]
+      ],
+      "Jus : rendement (%)": 50,
+      "Nitrates (mg/100g)": 5,
+      "Oxalates (mg/100g)": 50,
+      "Oxalates (classe)": "élevé",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "poivre_noir": {
       "id": "poivre_noir",
@@ -12670,7 +12814,13 @@
       "Viande": null,
       "Plantes": [
         "carotte"
-      ]
+      ],
+      "Jus : rendement (%)": 62,
+      "Nitrates (mg/100g)": 20,
+      "Oxalates (mg/100g)": 35,
+      "Oxalates (classe)": "modéré",
+      "IG en jus": 43,
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "concombre_crudite": {
       "id": "concombre_crudite",
@@ -12756,7 +12906,12 @@
       "Viande": null,
       "Plantes": [
         "concombre"
-      ]
+      ],
+      "Jus : rendement (%)": 88,
+      "Nitrates (mg/100g)": 15,
+      "Oxalates (mg/100g)": 5,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "celeri_branche_crudite": {
       "id": "celeri_branche_crudite",
@@ -12842,7 +12997,12 @@
       "Viande": null,
       "Plantes": [
         "céleri"
-      ]
+      ],
+      "Jus : rendement (%)": 80,
+      "Nitrates (mg/100g)": 110,
+      "Oxalates (mg/100g)": 20,
+      "Oxalates (classe)": "modéré",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "betterave_crue_crudite": {
       "id": "betterave_crue_crudite",
@@ -12877,7 +13037,7 @@
       "€/g leucine": "—",
       "Repas recommandé": "R2 (crudités)",
       "Synergies": "Nitrates → NO (vasodilatation, performance). Pic 2-3h post-ingestion.",
-      "Antagonismes / Contraintes": "Jus = élimine oxalates des fibres. Synergie avec Flavochino.",
+      "Antagonismes / Contraintes": "En jus, les oxalates solubles passent dans le verre ; seules les fibres restent dans la pulpe. Synergie avec Flavochino.",
       "BCAA tot. (mg/100g)": "—",
       "Ile (mg/100g)": "—",
       "Val (mg/100g)": "—",
@@ -12923,7 +13083,14 @@
       "Viande": null,
       "Plantes": [
         "betterave"
-      ]
+      ],
+      "Jus : rendement (%)": 68,
+      "Nitrates (mg/100g)": 130,
+      "Oxalates (mg/100g)": 50,
+      "Oxalates (classe)": "élevé",
+      "IG en jus": 64,
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré.",
+      "Oxalates (note)": "Très variable selon les études (≈ 45 à plus de 600 mg/100 g ; la valeur retenue est celle de Savage)."
     },
     "epinards_crus_crudite": {
       "id": "epinards_crus_crudite",
@@ -13010,7 +13177,12 @@
       "Viande": null,
       "Plantes": [
         "épinard"
-      ]
+      ],
+      "Jus : rendement (%)": 52,
+      "Nitrates (mg/100g)": 140,
+      "Oxalates (mg/100g)": 750,
+      "Oxalates (classe)": "très élevé",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "chou_rouge_cru_crudite": {
       "id": "chou_rouge_cru_crudite",
@@ -13098,7 +13270,12 @@
       "Viande": null,
       "Plantes": [
         "chou rouge"
-      ]
+      ],
+      "Jus : rendement (%)": 62,
+      "Nitrates (mg/100g)": 30,
+      "Oxalates (mg/100g)": 5,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "fenouil_cru": {
       "id": "fenouil_cru",
@@ -13183,7 +13360,12 @@
       "Viande": null,
       "Plantes": [
         "fenouil"
-      ]
+      ],
+      "Jus : rendement (%)": 65,
+      "Nitrates (mg/100g)": 120,
+      "Oxalates (mg/100g)": 10,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "endive_chicon": {
       "id": "endive_chicon",
@@ -13268,7 +13450,12 @@
       "Viande": null,
       "Plantes": [
         "endive"
-      ]
+      ],
+      "Jus : rendement (%)": 60,
+      "Nitrates (mg/100g)": 35,
+      "Oxalates (mg/100g)": 24,
+      "Oxalates (classe)": "modéré",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "chou_blanc_cru": {
       "id": "chou_blanc_cru",
@@ -13608,7 +13795,12 @@
       "Viande": null,
       "Plantes": [
         "cresson"
-      ]
+      ],
+      "Jus : rendement (%)": 50,
+      "Nitrates (mg/100g)": 140,
+      "Oxalates (mg/100g)": 10,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "pourpier": {
       "id": "pourpier",
@@ -13690,7 +13882,12 @@
       "Viande": null,
       "Plantes": [
         "pourpier"
-      ]
+      ],
+      "Jus : rendement (%)": 50,
+      "Nitrates (mg/100g)": 100,
+      "Oxalates (mg/100g)": 900,
+      "Oxalates (classe)": "très élevé",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "courgette_crue": {
       "id": "courgette_crue",
@@ -13774,7 +13971,12 @@
       "Viande": null,
       "Plantes": [
         "courgette"
-      ]
+      ],
+      "Jus : rendement (%)": 70,
+      "Nitrates (mg/100g)": 40,
+      "Oxalates (mg/100g)": 5,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "champignon_paris_cru": {
       "id": "champignon_paris_cru",
@@ -14479,13 +14681,13 @@
       "id": "jus_legumes_matin",
       "Aliment": "Jus de légumes matin (betterave, chou rouge, céleri…)",
       "Catégorie": "Boissons",
-      "Portion type (g)": 300,
+      "Portion type (g)": 320,
       "kcal/100g": 18,
       "Prot (g/100g)": 0.7,
       "Lip (g/100g)": 0,
       "Glu (g/100g)": 4,
       "Fibres (g/100g)": 0,
-      "Notes & source": "Valeurs pour 100 ml, estimées depuis routine_alimentaire.json (300 ml ≈ 55 kcal). Ajouté v2.4.0.",
+      "Notes & source": "Ancienne recette (printemps 2026), quantités reconstituées par Claude : betterave 120 g, chou rouge 60 g, céleri 80 g, concombre 150 g, gingembre 2 cm. Valeurs calculées dans l'app à partir de la recette.",
       "État": "liquide",
       "Digest. prot. (coef)": 0.85,
       "Méthylxanthines (mg/100g)": 0,
@@ -14498,21 +14700,17 @@
       },
       "Leucine /100g (g)": 0.049,
       "Leucine estimée": true,
-      "FODMAP statut": "élevé",
-      "FODMAP familles": [
-        "GOS",
-        "fructanes",
-        "mannitol",
-        "fructose"
-      ],
+      "FODMAP statut": "aucun",
+      "FODMAP familles": [],
       "FODMAP portion verte max (g)": null,
-      "FODMAP source": "Estimation Claude (mémoire, non vérifiée)",
-      "FODMAP note": "Calculé : les FODMAP sont solubles et passent dans le jus. Recette type (betterave ~150 g, céleri ~100 g, concombre ~150 g, chou rouge ~100 g) ≈ 7 fois la portion verte de la betterave, 11 fois celle du céleri, 2 fois celle du concombre.",
+      "FODMAP source": "Somme des ingrédients de la recette, avec la part qui passe dans le jus.",
+      "FODMAP note": "Calculé ingrédient par ingrédient à partir de la recette (voir le panneau Jus du Bol).",
       "IG": 64,
       "CG / portion type": 7.7,
       "pH (approx.)": 5.6,
       "Texture": "liquide",
       "Créneaux": [
+        "jus",
         "r1"
       ],
       "Portion min (g)": 200,
@@ -14536,19 +14734,41 @@
         "céleri",
         "concombre",
         "gingembre"
+      ],
+      "Recette jus": [
+        {
+          "id": "betterave_crue",
+          "g": 120
+        },
+        {
+          "id": "chou_rouge_cru",
+          "g": 60
+        },
+        {
+          "id": "celeri_branche",
+          "g": 80
+        },
+        {
+          "id": "concombre",
+          "g": 150
+        },
+        {
+          "id": "gingembre_frais",
+          "g": 10
+        }
       ]
     },
     "jus_legumes_midi": {
       "id": "jus_legumes_midi",
       "Aliment": "Jus de légumes midi (carotte, épinards…)",
       "Catégorie": "Boissons",
-      "Portion type (g)": 200,
+      "Portion type (g)": 143,
       "kcal/100g": 20,
       "Prot (g/100g)": 0.8,
       "Lip (g/100g)": 0,
       "Glu (g/100g)": 4,
       "Fibres (g/100g)": 0,
-      "Notes & source": "Valeurs pour 100 ml, estimées depuis routine_alimentaire.json (250 ml ≈ 50 kcal). Ajouté v2.4.0.",
+      "Notes & source": "Ancienne recette (printemps 2026), quantités reconstituées par Claude : carotte 150 g, épinards 35 g, kale 60 g, gingembre 1 cm. Valeurs calculées dans l'app à partir de la recette.",
       "État": "liquide",
       "Digest. prot. (coef)": 0.85,
       "Méthylxanthines (mg/100g)": 0,
@@ -14561,18 +14781,17 @@
       },
       "Leucine /100g (g)": 0.056,
       "Leucine estimée": true,
-      "FODMAP statut": "faible",
-      "FODMAP familles": [
-        "fructanes"
-      ],
+      "FODMAP statut": "aucun",
+      "FODMAP familles": [],
       "FODMAP portion verte max (g)": null,
-      "FODMAP source": "Estimation Claude (mémoire, non vérifiée)",
-      "FODMAP note": "Carotte (aucun) + épinards ≤ 40 g (sous le seuil). Ingrédient de saison : kale (aucun), brocoli cru (≤ 75 g), poivron rouge (≤ 43 g).",
+      "FODMAP source": "Somme des ingrédients de la recette, avec la part qui passe dans le jus.",
+      "FODMAP note": "Calculé ingrédient par ingrédient à partir de la recette (voir le panneau Jus du Bol).",
       "IG": null,
       "CG / portion type": null,
       "pH (approx.)": 6.0,
       "Texture": "liquide",
       "Créneaux": [
+        "jus",
         "r2"
       ],
       "Portion min (g)": 150,
@@ -14595,6 +14814,24 @@
         "épinard",
         "gingembre",
         "kale"
+      ],
+      "Recette jus": [
+        {
+          "id": "carotte_crue",
+          "g": 150
+        },
+        {
+          "id": "epinards_crus",
+          "g": 35
+        },
+        {
+          "id": "kale_cru",
+          "g": 60
+        },
+        {
+          "id": "gingembre_frais",
+          "g": 5
+        }
       ]
     },
     "eau": {
@@ -15229,7 +15466,7 @@
       "id": "jus_legumes_matin_hiver",
       "Aliment": "Jus du matin d'hiver (carotte, mâche, kale, betterave)",
       "Catégorie": "Boissons",
-      "Portion type (g)": 160,
+      "Portion type (g)": 133,
       "kcal/100g": 38,
       "Prot (g/100g)": 1.1,
       "Lip (g/100g)": 0.1,
@@ -15248,19 +15485,17 @@
       },
       "Leucine /100g (g)": 0.05,
       "Leucine estimée": true,
-      "FODMAP statut": "faible",
-      "FODMAP familles": [
-        "GOS",
-        "fructanes"
-      ],
+      "FODMAP statut": "aucun",
+      "FODMAP familles": [],
       "FODMAP portion verte max (g)": null,
-      "FODMAP source": "Estimation Claude : betterave limitée à sa portion verte (20 g), chou rouge et céleri retirés (mêmes familles que la betterave ou mannitol), carotte, mâche et kale sans FODMAP.",
-      "FODMAP note": "Pauvre en FODMAP par construction (chaque ingrédient à sa portion verte au plus, sans cumul de familles). Nitrates plus modestes que l'ancienne recette (~150 g de betterave) : la mâche et le kale en apportent une partie.",
+      "FODMAP source": "Somme des ingrédients de la recette, avec la part qui passe dans le jus.",
+      "FODMAP note": "Calculé ingrédient par ingrédient à partir de la recette (voir le panneau Jus du Bol).",
       "IG": 43,
       "CG / portion type": 4.8,
       "pH (approx.)": 6.0,
       "Texture": "liquide",
       "Créneaux": [
+        "jus",
         "r1"
       ],
       "Portion min (g)": 150,
@@ -15297,7 +15532,29 @@
       "Fe (mg/100g)": 0.5,
       "Mg (mg/100g)": 14,
       "Polyphén. totaux (mg/100g)": 40,
-      "Inhib. Fe/Zn": "—"
+      "Inhib. Fe/Zn": "—",
+      "Recette jus": [
+        {
+          "id": "carotte_crue",
+          "g": 100
+        },
+        {
+          "id": "mache",
+          "g": 50
+        },
+        {
+          "id": "kale_cru",
+          "g": 50
+        },
+        {
+          "id": "betterave_crue",
+          "g": 20
+        },
+        {
+          "id": "gingembre_frais",
+          "g": 10
+        }
+      ]
     },
     "vivo_life_perform": {
       "id": "vivo_life_perform",
@@ -15387,7 +15644,7 @@
       "id": "jus_legumes_midi_hiver",
       "Aliment": "Jus du midi d'hiver (carotte, mâche, kale, citron)",
       "Catégorie": "Boissons",
-      "Portion type (g)": 180,
+      "Portion type (g)": 133,
       "kcal/100g": 34,
       "Prot (g/100g)": 1.1,
       "Lip (g/100g)": 0.1,
@@ -15409,13 +15666,14 @@
       "FODMAP statut": "aucun",
       "FODMAP familles": [],
       "FODMAP portion verte max (g)": null,
-      "FODMAP source": "Estimation Claude : carotte, mâche, kale, citron sans FODMAP aux quantités utilisées.",
-      "FODMAP note": "",
+      "FODMAP source": "Somme des ingrédients de la recette, avec la part qui passe dans le jus.",
+      "FODMAP note": "Calculé ingrédient par ingrédient à partir de la recette (voir le panneau Jus du Bol).",
       "IG": 43,
       "CG / portion type": 5.0,
       "pH (approx.)": 6.0,
       "Texture": "liquide",
       "Créneaux": [
+        "jus",
         "r2"
       ],
       "Portion min (g)": 150,
@@ -15452,7 +15710,29 @@
       "Fe (mg/100g)": 0.6,
       "Mg (mg/100g)": 14,
       "Polyphén. totaux (mg/100g)": 40,
-      "Inhib. Fe/Zn": "—"
+      "Inhib. Fe/Zn": "—",
+      "Recette jus": [
+        {
+          "id": "carotte_crue",
+          "g": 100
+        },
+        {
+          "id": "mache",
+          "g": 50
+        },
+        {
+          "id": "kale_cru",
+          "g": 50
+        },
+        {
+          "id": "gingembre_frais",
+          "g": 5
+        },
+        {
+          "id": "citron_jus_30ml",
+          "g": 17
+        }
+      ]
     },
     "pain_maison_flocons_fermentes": {
       "id": "pain_maison_flocons_fermentes",
@@ -16054,7 +16334,12 @@
       "Viande": null,
       "Plantes": [
         "radis daikon"
-      ]
+      ],
+      "Jus : rendement (%)": 70,
+      "Nitrates (mg/100g)": 90,
+      "Oxalates (mg/100g)": 10,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "radis_daikon_cuit": {
       "id": "radis_daikon_cuit",
@@ -16578,7 +16863,12 @@
       "Viande": null,
       "Plantes": [
         "chou chinois"
-      ]
+      ],
+      "Jus : rendement (%)": 75,
+      "Nitrates (mg/100g)": 140,
+      "Oxalates (mg/100g)": 10,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "pak_choi_cuit": {
       "id": "pak_choi_cuit",
@@ -17530,7 +17820,12 @@
       "Viande": null,
       "Plantes": [
         "radis Blue Meat"
-      ]
+      ],
+      "Jus : rendement (%)": 70,
+      "Nitrates (mg/100g)": 90,
+      "Oxalates (mg/100g)": 10,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "radis_green_meat_cru": {
       "id": "radis_green_meat_cru",
@@ -17616,7 +17911,12 @@
       "Viande": null,
       "Plantes": [
         "radis Green Meat"
-      ]
+      ],
+      "Jus : rendement (%)": 70,
+      "Nitrates (mg/100g)": 90,
+      "Oxalates (mg/100g)": 10,
+      "Oxalates (classe)": "faible",
+      "Jus : sources": "Rendement : estimation pour un extracteur lent (à étalonner en pesant un jus) ; nitrates : ordre de grandeur des moyennes européennes (EFSA 2008 et relevés espagnols 2000-2008), très variable selon la saison et la culture ; oxalates : Savage et Chai (2005), OHF (2024), valeurs anciennes de l'USDA (1984) écartées quand elles divergent ; IG en jus : tables d'Atkinson (2008) quand le jus est mesuré."
     },
     "yacon_cru": {
       "id": "yacon_cru",

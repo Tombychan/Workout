@@ -123,6 +123,20 @@ body {
 /* Content */
 .content { padding: 12px 12px; }
 
+/* Jus : panneau du Bol */
+.jus-card { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; margin: 10px 0; background: var(--bg); }
+.jus-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.jus-head input { flex: 1; min-width: 0; font-weight: 600; font-size: 0.9rem; border: none; border-bottom: 1px dashed var(--border); background: transparent; color: var(--text); font-family: 'DM Sans', sans-serif; padding: 2px 0; }
+.jus-ml { font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; }
+.jus-ing { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+.jus-ing .nm { flex: 1; min-width: 0; }
+.jus-ing small { display: block; color: var(--text-muted); font-size: 0.66rem; }
+.jus-ing .qty input { width: 46px; }
+.jus-tools { display: flex; gap: 6px; margin: 6px 0; }
+.jus-tools select { flex: 1; min-width: 0; padding: 6px 4px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-card); font-size: 0.76rem; color: var(--text); }
+.jus-verdict { margin-top: 6px; font-size: 0.78rem; }
+.jus-verdict .ax-line { margin: 3px 0; }
+
 /* Aliments : tableau de la base */
 .al-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .al-bar input[type=search] { flex: 1 1 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-card); font-size: 0.9rem; font-family: 'DM Sans', sans-serif; }
@@ -819,12 +833,13 @@ let currentTab = 'bol';
 let tracking = {};
 
 // ── Bol : composition des repas et charge gastrique ──
-const MEAL_IDS = ['r1', 'inter', 'r2', 'collation', 'diner'];
+const MEAL_IDS = ['jus', 'r1', 'inter', 'r2', 'collation', 'diner'];
 const MAIN_IDS = ['r1', 'r2', 'collation', 'diner']; // une journée est complète quand ces quatre repas sont renseignés
 // Valeurs de secours si routine_alimentaire.json (bloc meal_corridors) n'est pas chargé
 const DEFAULT_CORRIDORS = {
   liquid_mass_factor: 0.5,
   meals: {
+    jus: { label: 'Jus', time: '7h30', kcal: { max: 150, red: 250 }, fat_g: { max: 5, red: 10 }, mass_g: { max: 175, red: 250 }, leucine_min_g: null },
     r1: { label: 'R1', time: '8h', kcal: { min: 600, max: 850, red: 1000 }, fat_g: { max: 22, red: 30 }, mass_g: { max: 600, red: 800 }, leucine_min_g: 2.5 },
     r2: { label: 'R2', time: '12h30', kcal: { min: 650, max: 850, red: 1000 }, fat_g: { max: 35, red: 45 }, mass_g: { max: 850, red: 1050 }, leucine_min_g: 2.5 },
     collation: { label: 'Collation', time: '16h', kcal: { min: 300, max: 500, red: 650 }, fat_g: { max: 10, red: 15 }, mass_g: { max: 450, red: 600 }, leucine_min_g: 2.5 },
@@ -865,7 +880,7 @@ const fmt = (v, d = 0) => num(v).toLocaleString('fr-FR', { minimumFractionDigits
 
 function mealForNow() {
   const d = new Date(), h = d.getHours() + d.getMinutes() / 60;
-  return h < 11.25 ? 'r1' : h < 12.75 ? 'inter' : h < 15 ? 'r2' : h < 17.5 ? 'collation' : 'diner';
+  return h < 8.5 ? 'jus' : h < 11.25 ? 'r1' : h < 12.75 ? 'inter' : h < 15 ? 'r2' : h < 17.5 ? 'collation' : 'diner';
 }
 function corridors() { return (routine && routine.meal_corridors && routine.meal_corridors.meals) ? routine.meal_corridors : DEFAULT_CORRIDORS; }
 function mealCfg(id) { return corridors().meals[id] || DEFAULT_CORRIDORS.meals[id]; }
@@ -919,11 +934,15 @@ function buildFoods() {
       slots: Array.isArray(v['Créneaux']) ? v['Créneaux'].map(x => { const k = String(x).toLowerCase(); return k === 'inter-repas' ? 'inter' : k; }) : [], soir: v['Soir'] || 'ok', soirMotif: v['Soir (motif)'] || '',
       viande: v['Viande'] || null, plantes: Array.isArray(v['Plantes']) ? v['Plantes'] : [], st: v['Statut'] || '',
       pStep: num(v['Pas (g)']) || 0, pMin: num(v['Portion min (g)']) || 0, pMax: num(v['Portion max (g)']) || 0,
+      recipe: Array.isArray(v['Recette jus']) ? v['Recette jus'].map(x => ({ id: x.id, g: num(x.g) })) : null,
     };
     foodsById[f.id] = f;
     if (f.kcal === 0 && f.state !== 'liquide') continue; // compléments sans énergie : inutiles ici
     foodList.push(f);
   }
+  for (const k in jusCache) delete jusCache[k];
+  Object.values(foodsById).forEach(f => { if (f.recipe) jusApply(f); });
+  jusLoadCustom();
   foodList.sort((a, b) => a.n.localeCompare(b.n, 'fr'));
 }
 function saveLeuMeals() { try { localStorage.setItem('nt-leumeal-v1', JSON.stringify(leuMeals)); localStorage.setItem('nt-leumeal-date-v1', todayStr()); } catch(e) {} }
@@ -1580,11 +1599,64 @@ function fodTolSet(fam, v) {
   try { localStorage.setItem(FT_KEY, JSON.stringify(fodTolMap)); } catch(e) {}
 }
 
+// ── Jus : part de chaque ingrédient qui passe dans le jus (routine.juice_model) ──
+const JUS_KEY = 'nt-jus-v1';
+const jusCache = {};
+function jm() { return (routine && routine.juice_model) || { soluble_factor: 1.15, soluble_max: 0.95, rel: {}, abs: { fib: 0.08 }, verdict: {} }; }
+const jRaw = id => (baseNutritionelle && baseNutritionelle.items && baseNutritionelle.items[id]) || {};
+const jIsJuiceable = id => num(jRaw(id)['Jus : rendement (%)']) > 0;
+function jYield(id) { const y = num(jRaw(id)['Jus : rendement (%)']); return y > 0 ? y / 100 : 0.6; }
+function jS(id) { const y = jYield(id); if (y >= 0.99) return 1; const M = jm(); return Math.min(M.soluble_max || 0.95, y * (M.soluble_factor || 1.15)); }
+function jT(id, cls) { const M = jm(); if (M.abs && M.abs[cls] != null) return M.abs[cls]; return (M.rel && M.rel[cls] != null ? M.rel[cls] : 1) * jS(id); }
+const jMl = (id, g) => g * jYield(id);
+function jusFoodOf(f) { // un légume cru → ce qui en passe dans le jus (valeurs pour 100 g de légume cru)
+  if (jusCache[f.id]) return jusCache[f.id];
+  const T = c => jT(f.id, c), igj = jRaw(f.id)['IG en jus'];
+  const jf = Object.assign({}, f, { n: f.n + ' (dans le jus)', pr: f.pr * T('prot'), fat: f.fat * T('fat'), carb: f.carb * T('carb'), fib: f.fib * T('fib'),
+    na: f.na * T('na'), fe: f.fe * T('fe'), zn: f.zn * T('zn'), vitc: f.vitc * T('vitc'), poly: f.poly * T('poly'), osm: f.osm * T('osm'), l: f.l * T('prot'),
+    ig: igj != null ? num(igj) : f.ig, state: 'liquide', massCoef: 1, jusOf: f.id, recipe: null });
+  jf.kcal = 4 * jf.carb + 4 * jf.pr + 9 * jf.fat + 2 * jf.fib;
+  if (f.fodGreen > 0) jf.fodGreen = f.fodGreen / T('fodmap');
+  return (jusCache[f.id] = jf);
+}
+const jusRec = f => (f.recipe || []).filter(x => foodsById[x.id] && num(x.g) > 0);
+const jusRecipeMl = rec => rec.reduce((a, x) => a + jMl(x.id, num(x.g)), 0);
+function jusApply(f) { // valeurs d'un jus pour 100 ml, calculées à partir de sa recette
+  const rec = jusRec(f), ml = jusRecipeMl(rec) || 1;
+  const tot = k => rec.reduce((a, x) => a + jusFoodOf(foodsById[x.id])[k] * num(x.g) / 100, 0);
+  ['kcal', 'pr', 'fat', 'carb', 'fib', 'na', 'fe', 'zn', 'vitc', 'poly', 'osm', 'l'].forEach(k => { f[k] = tot(k) / ml * 100; });
+  const cb = tot('carb');
+  f.ig = cb > 0 ? rec.reduce((a, x) => { const j = jusFoodOf(foodsById[x.id]); return a + (j.ig != null ? j.ig : 40) * j.carb * num(x.g) / 100; }, 0) / cb : null;
+  Object.assign(f, { mx: 0, state: 'liquide', massCoef: 1, fodSt: 'aucun', fodFams: [], fodGreen: null, lEst: true, recMl: ml, p: Math.round(ml), unit: null,
+    plantes: [...new Set(rec.flatMap(x => foodsById[x.id].plantes))], trig: [...new Set(rec.flatMap(x => foodsById[x.id].trig))] });
+}
+// jus personnalisés : enregistrés sur l'appareil
+function jusStore() { try { return JSON.parse(localStorage.getItem(JUS_KEY) || '{}') || {}; } catch(e) { return {}; } }
+function jusSaveStore(st) { try { localStorage.setItem(JUS_KEY, JSON.stringify(st)); } catch(e) {} }
+function jusRegister(id, def) {
+  const tpl = foodsById.jus_legumes_matin_hiver || Object.values(foodsById).find(x => x.recipe) || {};
+  const f = Object.assign({}, tpl, { id, n: def.name || 'Mon jus', recipe: (def.recipe || []).map(x => ({ id: x.id, g: num(x.g) })), hint: 'Jus personnalisé', st: '', custom: true,
+    slots: ['jus', 'r1', 'inter', 'r2', 'collation', 'diner'] });
+  jusApply(f);
+  foodsById[id] = f;
+  const i = foodList.findIndex(x => x.id === id); if (i >= 0) foodList[i] = f; else foodList.push(f);
+  return f;
+}
+function jusLoadCustom() { const st = jusStore(); Object.entries(st.recipes || {}).forEach(([id, def]) => jusRegister(id, def)); }
+function jusPersist(f) { const st = jusStore(); st.recipes = st.recipes || {}; st.recipes[f.id] = { name: f.n, recipe: f.recipe.map(x => ({ id: x.id, g: x.g })) }; jusSaveStore(st); }
+
 function nutr(items) {
   const r = { kcal: 0, prot: 0, fat: 0, carb: 0, fib: 0, na: 0, fe: 0, zn: 0, vitc: 0, poly: 0, mx: 0, osm: 0, o3: 0,
     cg: 0, cgCov: 0, fod: {}, fodBy: {}, fodHigh: [], trig: {}, inhib: [], redMeat: 0, plants: new Set(), herbs: new Set(), by: [] };
+  const flat = [];
   for (const it of items || []) {
     const f = foodsById[it.id], g = num(it.grams); if (!f || g <= 0) continue;
+    if (f.recipe && f.recipe.length) { // un jus : ses ingrédients, pour la part qui passe dans le jus
+      const s = g / (f.recMl || 1);
+      jusRec(f).forEach(x => flat.push({ f: jusFoodOf(foodsById[x.id]), g: num(x.g) * s }));
+    } else flat.push({ f, g });
+  }
+  for (const { f, g } of flat) {
     const k = g / 100;
     const row = { f, g, kcal: f.kcal * k, prot: f.pr * k, fat: f.fat * k, carb: f.carb * k, fib: f.fib * k, na: f.na * k, mx: f.mx * k, cg: 0 };
     r.kcal += row.kcal; r.prot += row.prot; r.fat += row.fat; r.carb += row.carb; r.fib += row.fib; r.na += row.na;
@@ -1753,6 +1825,7 @@ function evaluateSlot(slot) {
   const wk0 = wakeH(), awake = Math.max(8, bed - wk0), perH = kD / awake;
   const mains = day.filter(d => MAIN_IDS.includes(d.m)).sort((a, b) => a.h - b.h);
   if (slot === 'inter') info('energy', `En-cas : ${fmt(n.kcal)} kcal, compté dans l'autonomie du repas précédent`);
+  else if (slot === 'jus') info('energy', `Jus : ${fmt(n.kcal)} kcal, ${fmt(n.carb)} g de glucides — ne compte pas comme un repas`);
   else {
     const next = mains.find(d => d.h > h + 1e-6);
     const endH = next ? next.h : bed;
@@ -1771,7 +1844,7 @@ function evaluateSlot(slot) {
       else info('energy', `Dernier repas : ${fmt(gap, 1)} h avant le coucher`);
     }
     if (mains.length && mains[0].m === slot) {
-      const firstAny = Math.min(...day.map(d => d.h));
+      const firstAny = Math.min(...day.filter(d => d.m !== 'jus').map(d => d.h));
       const fast = firstAny - wk0;
       if (fast >= E.morning_fast_h.warn) add('energy', 'warn', `${fmt(fast, 1)} h à jeun depuis le réveil (${hLabel(wk0)})`, 'si vous manquez d\'énergie à l\'entraînement : un en-cas liquide avant (Greenwhey 15 g dans l\'eau ou 150 ml de lait d\'avoine), qui quitte vite l\'estomac');
       else if (fast >= E.morning_fast_h.info) info('energy', `${fmt(fast, 1)} h à jeun depuis le réveil : notez dans le journal tout coup de fatigue à l'entraînement`);
@@ -1983,6 +2056,7 @@ function renderBol() {
       <button class="bol-remove" onclick="bolRemove(${idx})" aria-label="retirer">×</button>
     </div>`;
   });
+  html += jusPanelHtml(items);
   html += `<div class="scale-row">Légumes &amp; féculents :
       <button class="mini-btn" onclick="bolScale(0.5)">×½</button><button class="mini-btn" onclick="bolScale(0.75)">×¾</button><button class="mini-btn" onclick="bolScale(1.25)">×1¼</button></div>
     <div class="bol-tools"><button class="mini-btn" onclick="leuShowSearch()">＋ Aliment</button><button class="mini-btn" onclick="bolClear()">Vider</button></div>`;
@@ -2071,6 +2145,136 @@ function bolDeleteTemplate() {
   userTemplates.splice(i, 1); saveTemplates(); renderBol();
 }
 
+// ── Jus : verdict, panneau du Bol, édition ──
+function jusEval(f, ml, slot) {
+  const V = jm().verdict || {}, rec = jusRec(f), s = ml / (f.recMl || 1), lines = [], fod = {}, fodBy = {};
+  const add = (level, text, fix) => lines.push({ level, text, fix });
+  let carb = 0, cg = 0, nit = 0, oxa = 0, vitc = 0, k = 0, mg = 0, k1 = 0, k1raw = 0, poly = 0, acidMl = 0, ginger = 0, fib = 0, fibRaw = 0, mint = false;
+  const oxaBy = [];
+  rec.forEach(x => {
+    const fi = foodsById[x.id], g = num(x.g) * s, jf = jusFoodOf(fi), raw = jRaw(x.id), q = g / 100;
+    carb += jf.carb * q; cg += (jf.ig != null ? jf.ig : 40) * jf.carb * q / 100; vitc += jf.vitc * q; poly += jf.poly * q; fib += jf.fib * q; fibRaw += fi.fib * q;
+    nit += num(raw['Nitrates (mg/100g)']) * q * jT(x.id, 'nitrates');
+    const ox = num(raw['Oxalates (mg/100g)']) * q * jT(x.id, 'oxalates'); oxa += ox; oxaBy.push([fi, ox, g]);
+    k += num(raw['K (mg/100g)']) * q * jT(x.id, 'k'); mg += num(raw['Mg (mg/100g)']) * q * jT(x.id, 'mg');
+    k1 += num(raw['Vit K1 (µg/100g)']) * q * jT(x.id, 'k1'); k1raw += num(raw['Vit K1 (µg/100g)']) * q;
+    const ph = num(raw['pH (approx.)']); if (ph > 0 && ph < (V.acid_ph || 4.6)) acidMl += jMl(x.id, g);
+    if (x.id === 'gingembre_frais') ginger += g;
+    if (/menthe/.test(x.id)) mint = true;
+    if (fi.fodSt === 'limité' && fi.fodGreen > 0) fi.fodFams.forEach(fam => { const l = g / fgEff(jf, fam); fod[fam] = (fod[fam] || 0) + l; (fodBy[fam] = fodBy[fam] || []).push([fi, l, g]); });
+    if (fi.fodSt === 'élevé') add('warn', `${nm(fi)} : riche en FODMAP`, 'le retirer du jus');
+  });
+  // volume
+  if (ml > (V.volume_ml_warn || 300)) add('warn', `≈ ${fmt(ml)} ml d'un coup : l'estomac se distend, ce qui favorise le reflux`, 'en boire moins, ou en deux fois');
+  // FODMAP (passent dans le jus : ils sont solubles)
+  const FL = scoring().reflux.fodmap_family_load;
+  Object.entries(fod).sort((a, b) => b[1] - a[1]).forEach(([fam, load]) => {
+    const lst = fodBy[fam].sort((a, b) => b[1] - a[1]), top = lst[0];
+    if (load > FL.max * 1.05) {
+      const target = Math.max(0, (FL.max - (load - top[1])) * fgEff(jusFoodOf(top[0]), fam));
+      add('warn', `FODMAP ${fam} : ${fmt(load, 1)} × la portion verte, à lui seul (${lst.slice(0, 2).map(([fi, l]) => `${nm(fi)} ${fmt(l, 1)}`).join(', ')})`, target > 1 ? `ramener ${nm(top[0])} à ≤ ${fmt(Math.floor(target))} g` : `retirer ${nm(top[0])}`);
+    } else if (load >= 0.3) add('info', `FODMAP ${fam} : ${fmt(load, 1)} × la portion verte (s'ajoute à ceux du repas)`);
+  });
+  // sucres
+  const cgL = cg >= (V.cg_over || 20) ? 'over' : cg >= (V.cg_warn || 11) ? 'warn' : 'ok';
+  add(cgL, `${fmt(carb, 1)} g de glucides, charge glycémique ≈ ${fmt(cg, 1)}${cgL === 'ok' ? ' (faible)' : ''}`, cgL !== 'ok' ? 'plus de légumes verts, moins de carotte, de betterave ou de fruit' : '');
+  // acidité
+  const share = ml > 0 ? acidMl / ml : 0;
+  if (share >= (V.acid_share_warn || 0.1)) add('warn', `Acidité : ${fmt(share * 100)} % d'ingrédients acides, pH probablement sous 4,5. Sous pH 5, la pepsine remontée dans la gorge se réactive (régime pauvre en acide de Koufman, 2011)`, 'moins de citron ou de fruit acide, ou boire le jus pendant le repas');
+  else if (share >= (V.acid_share_info || 0.03)) add('info', `Acidité : ${fmt(share * 100)} % d'ingrédients acides, pH probablement entre 4,5 et 5,5 (à vérifier avec une bandelette pH)`);
+  else add('ok', 'Acidité : pH proche de celui des légumes (≈ 5,5 à 6,5)');
+  if (mint) add('warn', 'Menthe : relâche le sphincter de l\u2019œsophage', 'la retirer du jus');
+  if (ginger >= (V.ginger_g_info || 15)) add('info', `Gingembre ≈ ${fmt(ginger)} g : à forte dose, brûlures d'estomac chez certains`);
+  const h = slot ? slotH(slot) : 8;
+  if (slot === 'diner' || h >= (V.evening_from_h || 17)) add('warn', 'Le soir, un grand verre et ses nitrates (légèrement diurétiques) favorisent les réveils pour uriner', 'le boire avant 17 h');
+  // oxalates
+  const topOx = oxaBy.sort((a, b) => b[1] - a[1])[0];
+  if (oxa >= (V.oxalate_mg_warn || 100)) add('warn', `Oxalates ≈ ${fmt(oxa)} mg : beaucoup pour un verre bu à jeun (pas de calcium pour les fixer dans l'intestin ; reins)`, topOx ? `réduire ${nm(topOx[0])} (${fmt(topOx[1])} mg)` : '');
+  else if (oxa >= (V.oxalate_mg_info || 30)) add('info', `Oxalates ≈ ${fmt(oxa)} mg (modéré)${topOx ? ` — surtout ${nm(topOx[0])}` : ''}`);
+  else add('ok', `Oxalates faibles (≈ ${fmt(oxa)} mg)`);
+  // intérêt
+  const ne = V.nitrate_mg_effect || [300, 500];
+  add('info', `Nitrates ≈ ${fmt(nit)} mg${nit >= ne[0] ? ` : dans la plage étudiée pour l'endurance et la tension (${ne[0]}-${ne[1]} mg)` : ''}${nit >= 100 ? ". Les bains de bouche antiseptiques annulent l'effet (ils tuent les bactéries de la langue qui transforment les nitrates)" : ''}`);
+  add('info', `Vitamine C ≈ ${fmt(vitc)} mg · potassium ≈ ${fmt(k)} mg · magnésium ≈ ${fmt(mg)} mg · polyphénols ≈ ${fmt(poly)} mg`);
+  if (fibRaw >= 1 || k1raw >= 20) add('info', `La pulpe garde l'essentiel des fibres (${fmt(fib, 1)} g sur ${fmt(fibRaw, 1)}) et de la vitamine K (${fmt(k1)} µg sur ${fmt(k1raw)}) ; les caroténoïdes s'absorbent mieux avec un peu de graisse`);
+  return { lines, level: worst(lines.map(l => l.level).concat('ok')), ml, carb, cg, nit, oxa, vitc, fod };
+}
+function jusPanelHtml(items) {
+  let h = '';
+  items.forEach((it, idx) => {
+    const f = foodsById[it.id]; if (!f || !f.recipe) return;
+    const ml = num(it.grams), s = ml / (f.recMl || 1), ev = jusEval(f, ml, leuActiveMeal);
+    h += `<div class="jus-card"><div class="jus-head"><span class="dot v-${ev.level}"></span><input value="${esc(f.n)}" onchange="jusRename(${idx}, this.value)" aria-label="nom du jus"><span class="jus-ml">≈ ${fmt(ml)} ml</span></div>`;
+    jusRec(f).forEach((x, i) => {
+      const fi = foodsById[x.id], g = num(x.g) * s, raw = jRaw(x.id), cls = raw['Oxalates (classe)'];
+      const fodT = fi.fodSt === 'limité' && fi.fodGreen ? `FODMAP ≤ ${fmt(Math.min(...fi.fodFams.map(fm => fgEff(jusFoodOf(fi), fm))))} g dans un jus` : fi.fodSt === 'élevé' ? 'FODMAP élevé' : 'FODMAP : sans limite';
+      h += `<div class="jus-ing"><div class="nm">${esc(shortName(fi.n))}<small>${esc(fodT)} · nitrates ${fmt(num(raw['Nitrates (mg/100g)']) * g / 100 * jT(x.id, 'nitrates'))} mg${cls && cls !== 'faible' ? ` · oxalates ${esc(cls)}` : ''}</small></div>
+        <div class="qty"><button onclick="jusStepIng(${idx},${i},-1)" aria-label="moins">−</button><input type="number" inputmode="decimal" value="${inputVal(Math.round(g))}" onchange="jusSetIng(${idx},${i},this.value)"><button onclick="jusStepIng(${idx},${i},1)" aria-label="plus">+</button></div>
+        <button class="bol-remove" onclick="jusSetIng(${idx},${i},0)" aria-label="retirer">×</button></div>`;
+    });
+    const opts = foodList.filter(x => jIsJuiceable(x.id) && !jusRec(f).some(y => y.id === x.id) && !x.st && !/crudite$/.test(x.id) || false).sort((a, b) => a.n.localeCompare(b.n, 'fr'));
+    h += `<div class="jus-tools"><select onchange="jusAddIng(${idx}, this.value)"><option value="">＋ Ingrédient…</option>${opts.map(x => `<option value="${esc(x.id)}">${esc(shortName(x.n))}</option>`).join('')}</select></div>`;
+    h += `<div class="jus-verdict">` + ev.lines.map(l => `<div class="ax-line${l.level === 'info' ? ' info' : ''}">${l.level === 'info' ? '· ' : `<span class="dot v-${l.level}"></span>`}${esc(l.text)}</div>${l.fix ? `<div class="ax-line fix">✎ ${esc(l.fix)}</div>` : ''}`).join('') + `</div>`;
+    h += `<div class="g-sub" style="margin-top:6px">Quantités en légumes crus. Volume, sucres et FODMAP estimés pour un extracteur lent (rendements moyens) : pesez un jour votre jus et dites-le à Claude pour caler les rendements.${f.custom ? ' Jus enregistré sur cet appareil.' : ' Modifier ce jus en crée une copie à votre nom.'}</div></div>`;
+  });
+  const has = items.some(it => foodsById[it.id] && foodsById[it.id].recipe);
+  const recs = Object.values(foodsById).filter(x => x.recipe && !x.st && foodList.includes(x)).sort((a, b) => (a.custom ? 1 : 0) - (b.custom ? 1 : 0) || a.n.localeCompare(b.n, 'fr'));
+  h += `<div class="jus-tools"><select onchange="jusAddToMeal(this.value)"><option value="">${has ? '＋ Autre jus…' : '＋ Jus…'}</option>${recs.map(x => `<option value="${esc(x.id)}">${x.custom ? '★ ' : ''}${esc(shortName(x.n))} (≈ ${fmt(x.recMl)} ml)</option>`).join('')}<option value="__new">Nouveau jus…</option></select></div>`;
+  return h;
+}
+// modifier un jus de la base en crée une copie personnelle (le plan garde l'original)
+function jusOwn(idx) {
+  const it = (leuMeals[leuActiveMeal] || [])[idx]; if (!it) return null;
+  let f = foodsById[it.id]; if (!f || !f.recipe) return null;
+  if (f.custom) return f;
+  const s = num(it.grams) / (f.recMl || 1);
+  const id = 'jusperso_' + Date.now().toString(36);
+  f = jusRegister(id, { name: f.n.replace(/\s*\(.*\)\s*$/, '') + ' (modifié)', recipe: jusRec(f).map(x => ({ id: x.id, g: Math.round(num(x.g) * s) })) });
+  jusPersist(f); it.id = id; it.grams = Math.round(f.recMl);
+  return f;
+}
+function jusChanged(idx, f, ratio) {
+  const it = leuMeals[leuActiveMeal][idx];
+  jusApply(f); jusPersist(f); it.grams = Math.round(f.recMl * (ratio || 1));
+  saveLeuMeals(); renderBol();
+}
+function jusSetIng(idx, i, val) {
+  const it = (leuMeals[leuActiveMeal] || [])[idx]; if (!it) return;
+  const f0 = foodsById[it.id], ratio = num(it.grams) / (f0.recMl || 1);
+  const f = jusOwn(idx); if (!f) return;
+  const rec = jusRec(f), x = rec[i]; if (!x) return;
+  const g = Math.max(0, Math.round(num(String(val).replace(',', '.')) / (f0.custom ? ratio || 1 : 1)));
+  if (g <= 0) f.recipe = f.recipe.filter(y => y !== x); else x.g = g;
+  jusChanged(idx, f, f0.custom ? ratio : 1);
+}
+function jusStepIng(idx, i, dir) {
+  const it = (leuMeals[leuActiveMeal] || [])[idx]; if (!it) return;
+  const f0 = foodsById[it.id], x = jusRec(f0)[i]; if (!x) return;
+  const s = num(it.grams) / (f0.recMl || 1), step = /gingembre|curcuma|citron|persil|menthe/.test(x.id) ? 5 : 10;
+  jusSetIng(idx, i, Math.max(0, Math.round(num(x.g) * s) + dir * step));
+}
+function jusAddIng(idx, id) {
+  if (!id) return;
+  const it = (leuMeals[leuActiveMeal] || [])[idx]; if (!it) return;
+  const f0 = foodsById[it.id], ratio = f0.custom ? num(it.grams) / (f0.recMl || 1) : 1;
+  const f = jusOwn(idx); if (!f) return;
+  f.recipe.push({ id, g: /gingembre|curcuma|menthe/.test(id) ? 5 : /citron/.test(id) ? 15 : /persil/.test(id) ? 10 : 30 });
+  jusChanged(idx, f, ratio);
+}
+function jusRename(idx, name) {
+  const f = jusOwn(idx); if (!f || !String(name).trim()) { renderBol(); return; }
+  f.n = String(name).trim(); jusPersist(f); saveLeuMeals(); renderBol();
+}
+function jusAddToMeal(rid) {
+  if (!rid) return;
+  let f;
+  if (rid === '__new') { f = jusRegister('jusperso_' + Date.now().toString(36), { name: 'Mon jus', recipe: [{ id: 'carotte_crue', g: 100 }] }); jusPersist(f); }
+  else f = foodsById[rid];
+  if (!f) return;
+  (leuMeals[leuActiveMeal] = leuMeals[leuActiveMeal] || []).push({ id: f.id, grams: Math.round(f.recMl) });
+  saveLeuMeals(); renderBol();
+}
+
 // ── Aliments : la base nutritionnelle en tableau (recherche, filtres, tri, fiche, export) ──
 const AL_KEY = 'nt-aliments-v1';
 // [champ de la base, libellé, unité, décimales, proportionnel à la portion]
@@ -2088,6 +2292,8 @@ const AL_COLS = {
   prix: ['Prix (€/100g)', 'Prix', '€/100 g', 2, false], eprot: ['€/g prot.', 'Prix', '€/g prot.', 3, false], eleu: ['€/g leucine', 'Prix', '€/g leucine', 2, false],
   fod: [null, 'FODMAP', '', 0, false], soir: ['Soir', 'Soir', '', 0, false], inhib: ['Inhib. Fe/Zn', 'Inhib. Fe/Zn', '', 0, false],
   slots: ['Créneaux', 'Créneaux', '', 0, false], cat: ['Catégorie', 'Catégorie', '', 0, false], saison: ['Saison (mois)', 'Saison', '', 0, false],
+  jy: ['Jus : rendement (%)', 'Rendement', '%', 0, false], nit: ['Nitrates (mg/100g)', 'Nitrates', 'mg', 0, true], oxa: ['Oxalates (mg/100g)', 'Oxalates', 'mg', 0, true],
+  oxc: ['Oxalates (classe)', 'Oxalates', 'classe', 0, false], igj: ['IG en jus', 'IG en jus', '', 0, false], ph: ['pH (approx.)', 'pH', '', 1, false], fodj: [null, 'FODMAP en jus', '', 0, false],
 };
 const AL_VIEWS = [
   ['macros', 'Macros', ['portion', 'kcal', 'pr', 'li', 'gl', 'fib', 'leu']],
@@ -2096,6 +2302,7 @@ const AL_VIEWS = [
   ['aa', 'Acides aminés', ['leu', 'bcaa', 'ile', 'val', 'met', 'gly', 'lys', 'trp']],
   ['digestion', 'Digestion', ['fod', 'soir', 'ig', 'inhib', 'mx', 'slots']],
   ['prix', 'Prix', ['portion', 'prix', 'eprot', 'eleu']],
+  ['jus', 'En jus', ['jy', 'fodj', 'nit', 'oxc', 'oxa', 'igj', 'ph', 'vitc']],
   ['tout', 'Tout', ['cat', 'portion', 'kcal', 'pr', 'li', 'gl', 'fib', 'leu', 'mg', 'zn', 'fe', 'k', 'na', 'vitc', 'k1', 'chol', 'o3', 'poly', 'bcaa', 'ile', 'val', 'met', 'gly', 'lys', 'trp', 'osm', 'mx', 'fod', 'ig', 'soir', 'inhib', 'slots', 'saison', 'prix', 'eprot', 'eleu']],
 ];
 const AL_SLOTS = { r1: 'R1', r2: 'R2', collation: 'Collation', diner: 'Dîner', inter: 'Inter' };
@@ -2107,6 +2314,7 @@ function alItems() { return Object.values((baseNutritionelle && baseNutritionell
 function alRaw(v, key) {
   const col = AL_COLS[key];
   if (key === 'fod') return v['FODMAP statut'] || 'inconnu';
+  if (key === 'fodj') { const f = foodsById[v.id]; if (!f || f.fodSt !== 'limité' || !f.fodGreen) return v['FODMAP statut'] === 'aucun' ? 'sans limite' : (v['FODMAP statut'] || 'inconnu'); return Math.min(...f.fodFams.map(fm => fgEff(jusFoodOf(f), fm))); }
   if (key === 'slots') return (v['Créneaux'] || []).map(x => AL_SLOTS[String(x).toLowerCase()] || x).join(', ');
   if (key === 'saison') { const m = v['Saison (mois)']; return Array.isArray(m) && m.length && m.length < 12 ? m.map(x => AL_MONTHS[x - 1]).join(' ') : ''; }
   const x = v[col[0]];
@@ -2128,7 +2336,8 @@ function alFodTxt(v) {
 function alCell(v, key) {
   const col = AL_COLS[key];
   if (key === 'fod') { const [a, b] = alFodTxt(v); return `<td class="al-txt">${esc(a)}${b ? `<small>${esc(b)}</small>` : ''}</td>`; }
-  if (['soir', 'inhib', 'slots', 'cat', 'saison'].includes(key)) return `<td class="al-txt">${esc(alRaw(v, key) || '—')}</td>`;
+  if (key === 'fodj') { const x = alRaw(v, 'fodj'); return `<td class="al-txt">${typeof x === 'number' ? `≤ ${fmt(x)} g<small>${esc((v['FODMAP familles'] || []).join(', '))}</small>` : esc(x)}</td>`; }
+  if (['soir', 'inhib', 'slots', 'cat', 'saison', 'oxc'].includes(key)) return `<td class="al-txt">${esc(alRaw(v, key) || '—')}</td>`;
   const n = alNum(v, key);
   if (n == null) return `<td>—</td>`;
   return `<td>${key === 'leu' && v['Leucine estimée'] ? '≈' : ''}${fmt(n, n !== 0 && Math.abs(n) < 1 && col[3] < 2 ? Math.max(col[3], 1) : col[3])}</td>`;
@@ -2143,12 +2352,15 @@ function alFiltered() {
     if (alState.cat && v['Catégorie'] !== alState.cat) return false;
     if (alState.fod && (v['FODMAP statut'] || 'inconnu') !== alState.fod) return false;
     if (alState.slot && !(v['Créneaux'] || []).map(x => String(x).toLowerCase()).includes(alState.slot)) return false;
+    if (alState.view === 'jus' && (!(num(v['Jus : rendement (%)']) > 0) || (/_crudite$/.test(v.id) && baseNutritionelle.items[v.id.replace(/_crudite$/, '')]))) return false;
     return true;
   });
   const k = alState.sort, d = alState.dir;
   list.sort((a, b) => {
     if (k === 'name') return d * a.Aliment.localeCompare(b.Aliment, 'fr');
     if (k === 'fod') { const ga = a['FODMAP portion verte max (g)'], gb = b['FODMAP portion verte max (g)']; const ra = a['FODMAP statut'] === 'aucun' ? 1e6 : (ga || -1), rb = b['FODMAP statut'] === 'aucun' ? 1e6 : (gb || -1); return d * (ra - rb); }
+    if (k === 'fodj') { const ra = alRaw(a, 'fodj'), rb = alRaw(b, 'fodj'); const va = typeof ra === 'number' ? ra : ra === 'sans limite' ? 1e6 : -1, vb = typeof rb === 'number' ? rb : rb === 'sans limite' ? 1e6 : -1; return d * (va - vb); }
+    if (k === 'oxc') return d * (num(a['Oxalates (mg/100g)']) - num(b['Oxalates (mg/100g)']));
     if (['soir', 'inhib', 'slots', 'cat', 'saison'].includes(k)) return d * String(alRaw(a, k) || '').localeCompare(String(alRaw(b, k) || ''), 'fr');
     const na = alNum(a, k), nb = alNum(b, k);
     if (na == null && nb == null) return a.Aliment.localeCompare(b.Aliment, 'fr');
@@ -2199,6 +2411,13 @@ function alOpen(id) {
   h += `<h4>Acides aminés</h4>${kv(['bcaa', 'ile', 'val', 'met', 'gly', 'lys', 'trp'])}`;
   h += `<h4>Digestion et repas</h4><div class="al-kv"><span>FODMAP</span><span>${esc(fa)}${fb ? ' · ' + esc(fb) : ''}</span><span>IG</span><span>${val('ig')}</span><span>Le soir</span><span>${esc(v.Soir || '—')}</span><span>Repas</span><span>${esc(alRaw(v, 'slots') || '—')}</span><span>Portions</span><span>${v['Portion min (g)'] ? `${fmt(v['Portion min (g)'])}-${fmt(v['Portion max (g)'])} g` : '—'}</span><span>Saison</span><span>${esc(alRaw(v, 'saison') || 'toute l\u2019année')}</span></div>`;
   h += txt('Le soir', v['Soir (motif)']) + txt('FODMAP', v['FODMAP note']) + txt('Source FODMAP', v['FODMAP source']);
+  if (num(v['Jus : rendement (%)']) > 0) {
+    const fj = f && f.fodSt === 'limité' && f.fodGreen ? Math.min(...f.fodFams.map(fm => fgEff(jusFoodOf(f), fm))) : null;
+    h += `<h4>En jus</h4><div class="al-kv"><span>Rendement (extracteur lent)</span><span>≈ ${fmt(v['Jus : rendement (%)'])} %</span><span>Part soluble dans le jus</span><span>≈ ${fmt(jS(id) * 100)} %</span>`;
+    h += `<span>FODMAP dans un jus</span><span>${fj ? `≤ ${fmt(fj)} g de légume cru` : esc(alFodTxt(v)[0])}</span><span>Nitrates</span><span>${fmt(num(v['Nitrates (mg/100g)']))} mg/100 g</span>`;
+    h += `<span>Oxalates</span><span>${fmt(num(v['Oxalates (mg/100g)']))} mg/100 g (${esc(v['Oxalates (classe)'] || '—')})</span><span>IG en jus</span><span>${v['IG en jus'] != null ? fmt(v['IG en jus']) : '—'}</span></div>`;
+    h += txt('Oxalates', v['Oxalates (note)']) + txt('Sources', v['Jus : sources']);
+  }
   h += `<h4>Prix</h4>${kv(['prix', 'eprot', 'eleu'])}`;
   h += `<h4>Notes</h4>` + txt('Source', v['Notes & source']) + txt('Digestion', v['Notes digestives']) + txt('Famille de polyphénols', v['Famille dominante']) + txt('Inhibition fer/zinc', v['Inhib. Fe/Zn']) + txt('Synergies', v['Synergies']) + txt('Contraintes', v['Antagonismes / Contraintes']) + txt('Repas recommandé', v['Repas recommandé']);
   h += `<div style="display:flex;gap:8px;margin-top:12px">${f && foodList.includes(f) ? `<button class="wk-btn" style="flex:1" onclick="alToBol('${esc(id)}')">Ajouter au Bol (${esc(mealCfg(leuActiveMeal).label)}, ${fmt(f.unit ? num(f.unit.g) : f.p)} g)</button>` : ''}<button class="wk-btn" style="flex:1" onclick="alClose()">Fermer</button></div></div>`;
@@ -3014,6 +3233,19 @@ function riResetMults() { fodTolMap = {}; try { localStorage.removeItem(FT_KEY);
 function riToBol(id, k) {
   const t = (riCfg().tests || []).find(x => x.id === id); if (!t) return;
   const f = foodsById[t.food]; if (!f) return;
+  if (t.juice) { // la dose va dans le jus du matin : quantité totale de betterave
+    leuActiveMeal = t.slot;
+    const arr = leuMeals[t.slot] = leuMeals[t.slot] || [];
+    let idx = arr.findIndex(i => foodsById[i.id] && foodsById[i.id].recipe);
+    if (idx < 0) { const base = foodsById[t.juice_base || 'jus_legumes_matin_hiver']; arr.push({ id: base.id, grams: Math.round(base.recMl) }); idx = arr.length - 1; }
+    const fj = jusOwn(idx), dose = t.doses[k - 1];
+    const x = fj.recipe.find(y => /betterave/.test(y.id));
+    if (x) x.g = dose; else fj.recipe.push({ id: t.food, g: dose });
+    fj.n = `Jus du matin — test betterave ${dose} g`;
+    jusApply(fj); jusPersist(fj); arr[idx].grams = Math.round(fj.recMl); saveLeuMeals();
+    weekGoBol(`Betterave ${fmt(dose)} g dans le jus du matin (test ${t.label.toLowerCase()} J${k})`);
+    return;
+  }
   const g = t.doses[k - 1] - (t.extra_from || 0);
   let list = (leuMeals[t.slot] || []).filter(i => i.id !== t.food);
   if (t.slot !== 'r1') list = list.filter(i => { const x = foodsById[i.id]; return !(x && ['Légumes cuits', 'Crudités'].includes(x.c) && x.fodSt === 'limité' && x.fodFams.some(fm => t.fams.includes(fm))); });
@@ -3030,8 +3262,9 @@ function riBannerHtml() {
     const res = (st.results || {})[t.id] || {}, R = riResult(t);
     if (j > 0 && !res[j]) return `<div class="wk-note" style="margin:0 2px 10px">🧪 Test ${esc(t.label.toLowerCase())} : notez d'abord les symptômes de J${j} (<a href="#" onclick="currentTab='week';setActiveTab('week');weekView='tolerance';render();return false">Tolérance</a>) pour débloquer la dose du jour.</div>`;
     if (j > 0 && (res[j] === 'nets' || (R.done && R.ok <= j))) return '';
-    const f = foodsById[t.food], inBol = (leuMeals[t.slot] || []).some(x => x.id === t.food && num(x.grams) === t.doses[j] - (t.extra_from || 0));
-    return `<div class="wk-note" style="margin:0 2px 10px">🧪 Test ${esc(t.label.toLowerCase())}, J${j + 1} : ${esc(f ? nm(f) : t.food)} ${fmt(t.doses[j])} g${t.extra_from ? ' au total' : ''} (${esc(t.where || mealCfg(t.slot).label)}). ${inBol ? '✓ Dans le Bol.' : `<a href="#" onclick="riToBol('${t.id}',${j + 1});return false">Ajouter au Bol</a>.`} <a href="#" onclick="currentTab='week';setActiveTab('week');weekView='tolerance';render();return false">Noter les symptômes</a></div>`;
+    const f = foodsById[t.food], inBol = t.juice ? (leuMeals[t.slot] || []).some(x => { const fj = foodsById[x.id]; return fj && fj.recipe && jusRec(fj).some(y => /betterave/.test(y.id) && Math.abs(num(y.g) * num(x.grams) / (fj.recMl || 1) - t.doses[j]) < 1); })
+      : (leuMeals[t.slot] || []).some(x => x.id === t.food && num(x.grams) === t.doses[j] - (t.extra_from || 0));
+    return `<div class="wk-note" style="margin:0 2px 10px">🧪 Test ${esc(t.label.toLowerCase())}, J${j + 1} : ${esc(f ? nm(f) : t.food)} ${fmt(t.doses[j])} g${t.juice ? ' au total' : ''} (${esc(t.where || mealCfg(t.slot).label)}). ${inBol ? '✓ Dans le Bol.' : `<a href="#" onclick="riToBol('${t.id}',${j + 1});return false">Ajouter au Bol</a>.`} <a href="#" onclick="currentTab='week';setActiveTab('week');weekView='tolerance';render();return false">Noter les symptômes</a></div>`;
   }
   return '';
 }
@@ -3049,7 +3282,7 @@ function riHtml() {
     h += `<div class="wk-note">${esc(t.how)}${t.decides ? ` Ce test décide ${esc(t.decides)}.` : ''}</div>`;
     days.forEach((d, j) => {
       const k = j + 1, isToday = d === today, locked = j > 0 && (!res[j] || res[j] === 'nets' || (R.done && R.ok < k));
-      h += `<div class="wk-check" style="cursor:default${isToday ? ';background:rgba(120,160,255,0.10)' : ''}"><span class="wk-check-name">J${k} · ${esc(riLabel(d))}${isToday ? ' · aujourd’hui' : ''}<span class="wk-check-note">${esc(f ? nm(f) : '')} ${fmt(t.doses[j])} g${t.extra_from ? ` au total : +${fmt(t.doses[j] - t.extra_from)} g dans le jus` : ` · ${esc(t.where || mealCfg(t.slot).label)}`}</span></span>`;
+      h += `<div class="wk-check" style="cursor:default${isToday ? ';background:rgba(120,160,255,0.10)' : ''}"><span class="wk-check-name">J${k} · ${esc(riLabel(d))}${isToday ? ' · aujourd’hui' : ''}<span class="wk-check-note">${esc(f ? nm(f) : '')} ${fmt(t.doses[j])} g${t.juice ? ' au total dans le jus du matin' : ` · ${esc(t.where || mealCfg(t.slot).label)}`}</span></span>`;
       h += `<span style="display:flex;gap:6px;align-items:center">${locked ? '' : `<button class="wk-view" onclick="riToBol('${t.id}',${k})">Au Bol</button>`}<select onchange="riSetRes('${t.id}',${k},this.value)"${locked && !res[k] ? ' disabled' : ''}>${RI_LEVELS.map(([v, l]) => `<option value="${v}"${(res[k] || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></span></div>`;
     });
     h += `<div class="wk-note">Retour au programme : ${esc(riLabel(wash[0]))} → ${esc(riLabel(wash[1]).replace(/\.$/, ''))}. Symptômes nets : arrêter le test, attendre qu'ils passent, puis reprendre la semaine suivante.</div>`;
